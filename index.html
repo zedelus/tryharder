@@ -98,9 +98,25 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
   <div id="cam" hidden><video id="vid" playsinline muted></video><div class="inl" style="margin-top:8px"><button class="main" id="snap" style="flex:1">Auslösen</button><button id="torch" hidden>Licht</button><button id="stop">Kamera aus</button></div></div>
   <form class="inl" id="find"><input id="q" aria-label="Name oder Barcode-Nummer" placeholder="Name oder Barcode-Nummer" autocomplete="off" enterkeyhint="search"><button>Suchen</button></form>
   <div id="msg" role="status" hidden></div>
-  <div class="acts" id="alts" style="margin:0"><button id="photo">Bild aus Galerie</button><button id="hand">Selbst eintragen</button><button id="copy">Von gestern übernehmen</button></div>
+  <div class="acts" id="alts" style="margin:0"><button id="photo">Bild aus Galerie</button><button id="hand">Selbst eintragen</button><button id="newmix">Neue Mahlzeit</button><button id="copy">Von gestern übernehmen</button></div>
     <div><b id="ownt">Zuletzt gegessen</b><div id="own"></div></div>
 </div></dialog>
+
+<style>
+.ing{display:grid;grid-template-columns:1fr 84px 22px 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.ing span:first-child{overflow-wrap:anywhere}.ing small{display:block}.ing input{text-align:right;font-size:16px}.ing button{background:none;padding:0;font-size:20px}
+</style>
+<dialog id="mixd" aria-labelledby="mixt"><form class="sh" id="mf">
+  <div class="dh"><h2 id="mixt">Neue Mahlzeit</h2><button type="button" class="bare" data-x>Abbrechen</button></div>
+  <label>Name<input id="m-name" maxlength="120" autocomplete="off" placeholder="zum Beispiel Haferflocken-Shake"></label>
+  <div><b>Zutaten</b><div id="m-l" style="margin-top:6px"></div></div>
+  <div class="acts" style="margin:0"><button type="button" id="m-add">Zutat hinzufügen</button><button type="button" id="m-day"></button></div>
+  <div class="out" aria-live="polite"><span><span class="num" id="m-k">0</span> kcal</span><span id="m-m" style="text-align:right"></span></div>
+  <p class="mut" id="m-hint"></p>
+  <p id="m-warn" role="alert" style="color:var(--hot);font-weight:600" hidden></p>
+  <button class="main" id="m-go" style="min-height:54px;font-size:18px"></button>
+  <button type="button" id="m-save"></button>
+  <button type="button" id="m-del" style="color:var(--hot)">Mahlzeit löschen</button>
+</form></dialog>
 
 <dialog id="food" aria-labelledby="foodt"><form class="sh" id="ff">
   <div class="dh"><h2 id="foodt">Lebensmittel</h2><button type="button" class="bare" data-x>Abbrechen</button></div>
@@ -111,7 +127,7 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
   <p class="mut" id="f-pc" style="margin-top:8px" hidden>Kapseln und Tabletten zählen ohne Nährwerte. Für Pulver wie Whey wähle g.</p>
   <div class="chips" id="chips" style="margin-top:8px"></div></div>
   <div class="out" aria-live="polite"><span><span class="num" id="o-k">0</span> kcal</span><span id="o-m" style="text-align:right"></span></div>
-  <label>Rubrik<select id="f-meal"></select></label>
+  <label id="f-ml">Rubrik<select id="f-meal"></select></label>
   <fieldset id="f-nut" style="border:0;padding:0;margin:0"><legend style="font-weight:700;padding:0 0 6px">Nährwerte pro 100 g oder 100 ml</legend>
   <button type="button" id="scan" style="width:100%;margin-bottom:10px">Nährwerttabelle fotografieren</button><input type="file" id="lfile" accept="image/*" hidden>
   <div class="four"><label>kcal<input id="f-k" inputmode="decimal" required></label><label>Protein g<input id="f-p" inputmode="decimal"></label><label>Kohlenh. g<input id="f-c" inputmode="decimal"></label><label>Fett g<input id="f-f" inputmode="decimal"></label></div>

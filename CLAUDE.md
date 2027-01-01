@@ -12,7 +12,8 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - `lib/zxing.js` @zxing/library 0.23.0, Ersatz für `BarcodeDetector` (fehlt auf iOS)
 
 ## Daten
-- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`
+- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`, `mixes`
+- `mixes`: eigene Mahlzeiten mit Zutaten (Menge und Werte pro 100 g). Eingetragen wird eine normale Zeile (`blend`), spätere Änderungen an der Mahlzeit ändern alte Einträge nicht. Liegt `mixd` offen, macht der Hinzufügen-Dialog aus der Auswahl eine Zutat (`into`)
 - `meal` ist die Nummer in `MEALS` (4 = Supplemente). Reihenfolge nie ändern, neue Rubriken nur anhängen
 - `pc`: Kapseln und Tabletten in Stück, ohne Nährwerte, zählen in der Tagesübersicht nicht mit
 - Stern (`won`): alle vier Ziele mindestens erreicht oder nur der in den Einstellungen gewählte Wert (`star`). Vergangene Tage werden am heutigen Ziel gemessen
