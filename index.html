@@ -42,6 +42,7 @@ small,.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
 #code i{background:var(--bar);opacity:.16;margin-right:auto;transition:opacity .3s}#code i.on{opacity:1}#code.over i{background:var(--hot)}
 .mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
 .mac b{font-size:20px}.mac div div{height:6px;background:color-mix(in srgb,var(--bar) 18%,transparent);margin-top:4px}.mac i{display:block;height:100%;background:var(--bar)}
+#detb{width:100%;margin-top:16px;background:color-mix(in srgb,var(--bar) 14%,transparent)}
 #note{background:var(--hot);color:var(--btnt);padding:10px 0;font-weight:600}
 </style>
 <header class="top"><div class="in">
@@ -50,6 +51,7 @@ small,.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
   <div class="sum"><p><span class="num" id="kcal">0</span><br>kcal gegessen</p><p><b id="left">–</b><span id="leftl">kcal übrig</span></p></div>
   <div id="code" role="img" aria-label="Fortschritt"></div>
   <div class="mac" id="mac"></div>
+  <button id="detb">Alle Nährwerte ansehen</button>
 </div></header>
 <div class="inst" id="inst" hidden><div class="in"><p id="instt"></p><button class="main" id="instb" hidden>Installieren</button></div></div>
 <div id="note" role="status" hidden><div class="in" id="notet"></div></div>
@@ -107,11 +109,31 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
   <label>Mahlzeit<select id="f-meal"></select></label>
   <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;padding:0 0 6px">Nährwerte pro 100 g oder 100 ml</legend>
   <button type="button" id="scan" style="width:100%;margin-bottom:10px">Nährwerttabelle fotografieren</button><input type="file" id="lfile" accept="image/*" hidden>
-  <div class="four"><label>kcal<input id="f-k" inputmode="decimal" required></label><label>Protein g<input id="f-p" inputmode="decimal"></label><label>Kohlenh. g<input id="f-c" inputmode="decimal"></label><label>Fett g<input id="f-f" inputmode="decimal"></label></div></fieldset>
+  <div class="four"><label>kcal<input id="f-k" inputmode="decimal" required></label><label>Protein g<input id="f-p" inputmode="decimal"></label><label>Kohlenh. g<input id="f-c" inputmode="decimal"></label><label>Fett g<input id="f-f" inputmode="decimal"></label></div>
+  <details id="f-more"><summary style="font-weight:600;min-height:44px;padding:10px 0">Weitere Nährwerte (freiwillig)</summary><div class="two"><label>Gesättigte Fettsäuren g<input id="f-sat" inputmode="decimal"></label><label>Zucker g<input id="f-sug" inputmode="decimal"></label><label>Ballaststoffe g<input id="f-fib" inputmode="decimal"></label><label>Salz g<input id="f-salt" inputmode="decimal"></label></div></details></fieldset>
   <p id="warn" hidden></p>
   <button class="main" id="save" style="min-height:54px;font-size:18px">Speichern</button>
   <button type="button" id="del" hidden style="color:var(--hot)">Eintrag löschen</button>
 </form></dialog>
+
+<style>
+:root{--cp:light-dark(#257de0,#338ced);--cc:light-dark(#f47230,#e76624);--cf:light-dark(#00b894,#00a888)}
+@supports not (color:light-dark(#000,#fff)){:root{--cp:#257de0;--cc:#f47230;--cf:#00b894}}
+#det h3{font-size:18px;margin:0}#det section{display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:12px}.hero .num{font-size:56px;line-height:.9}.hero p:last-child{text-align:right}
+.split{display:flex;gap:2px;height:24px}.split i{border-radius:0}.split i:last-child{border-radius:0 4px 4px 0}
+.leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.leg b{display:block;font-size:20px;line-height:1.2}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.bar>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.bar>div:first-child span:first-child{overflow-wrap:anywhere}.bar>div:first-child span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.trk{height:10px;background:var(--soft);margin-top:5px}.trk i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:light-dark(#257de0,#338ced)}
+.bar small{display:block;margin-top:3px}.bar .hot{color:var(--hot);font-weight:600}
+.tab{overflow-x:auto}.tab table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.tab th,.tab td{padding:7px 10px 7px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.tab th:first-child,.tab td:first-child{text-align:left;white-space:normal;min-width:130px}
+</style>
+<dialog id="det" aria-labelledby="dett"><div class="sh">
+  <div class="dh"><h2 id="dett">Nährwerte</h2><button type="button" class="bare" data-x>Schließen</button></div>
+  <div id="detc" style="display:grid;gap:20px"></div>
+  <section id="from"><h3>Woher kommt es?</h3><label>Nährwert<select id="d-n"></select></label><div id="d-l" style="display:grid;gap:12px"></div></section>
+  <details id="d-t"><summary style="font-weight:700;min-height:44px;padding:10px 0">Als Tabelle</summary><div class="tab" id="d-tab"></div></details>
+</div></dialog>
 
 <dialog id="goal" aria-labelledby="goalt"><form class="sh" id="gf">
   <div class="dh"><h2 id="goalt">Tagesziel</h2><button type="button" class="bare" data-x>Abbrechen</button></div>
