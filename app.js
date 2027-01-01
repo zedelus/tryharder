@@ -77,7 +77,7 @@ async function read(cv,thorough){
     if(thorough)await new Promise(r=>setTimeout(r));
   }
   return null}
-async function canvas(file){const b=await createImageBitmap(file,{imageOrientation:'from-image'}),s=Math.min(1,2000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
+async function canvas(file,max=2000){const b=await createImageBitmap(file,{imageOrientation:'from-image'}),s=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
 
 const get=async u=>{try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});return{st:r.status,d:parse(await r.text(),null)}}catch{return{st:0,d:null}}};
 /* Ohne "quantity" lässt die API neben "nutriments" Menge und Einheit weg, Getränke stünden dann in g */
@@ -85,11 +85,14 @@ const FL='code,product_name,product_name_de,brands,nutriments,categories_tags,qu
 const val=v=>v==null||v===''||!isFinite(v)?null:Math.max(0,Math.round(+v*100)/100);
 /* Die Suche liefert Marken als "xx:gutes-land", die Produktabfrage als "Gutes Land, Kaufland" */
 const brand=b=>{const s=String((Array.isArray(b)?b[0]:b)||'').split(',')[0].trim(),n=s.replace(/^[a-z]{2}:/,'');return n===s||n!==n.toLowerCase()?n:n.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')};
+/* Fehlt die Einheit, entscheiden Kategorie oder Name. Über 100 kcal ist es eher Pulver oder Schokolade als ein Getränk */
+const liquid=(p,nm,k)=>{const u=p.product_quantity_unit||String(p.quantity||'').match(/\d\s*(ml|cl|l|k?g)\b/i)?.[1];if(p.nutrition_data_per==='100ml')return true;if(u)return/^(ml|cl|l)$/i.test(u);
+  const t=p.categories_tags||[];return k<=100&&(t.includes('en:beverages')||!!alike(nm,t)?.ml)};
 function food(p){
   const n=p.nutriments||{},kj=val(n['energy-kj_100g']??n.energy_100g),k=val(n['energy-kcal_100g'])??(kj==null?null:Math.round(kj/4.184));
   const br=brand(p.brands),nm=String(p.product_name_de||p.product_name||'').trim();
   const v={p:val(n.proteins_100g),c:val(n.carbohydrates_100g),f:val(n.fat_100g)},miss=[['p','Protein'],['c','Kohlenhydrate'],['f','Fett']].filter(([x])=>v[x]==null).map(x=>x[1]);
-  return{name:(nm.toLowerCase().includes(br.toLowerCase())?nm:br+' '+nm).trim().slice(0,120),k,p:v.p||0,c:v.c||0,f:v.f||0,miss,ml:/^(ml|cl|l)$/i.test(p.product_quantity_unit||'')||p.nutrition_data_per==='100ml',portion:val(p.serving_quantity)||val(p.product_quantity),code:String(p.code||'')||null,tags:p.categories_tags||[],from:'off'}}
+  return{name:(nm.toLowerCase().includes(br.toLowerCase())?nm:br+' '+nm).trim().slice(0,120),k,p:v.p||0,c:v.c||0,f:v.f||0,miss,ml:liquid(p,nm,k),portion:val(p.serving_quantity)||val(p.product_quantity),code:String(p.code||'')||null,tags:p.categories_tags||[],from:'off'}}
 const full=f=>f.k!=null&&f.k<=900&&f.miss.length<3;
 /* Alternative: genaueste Kategorie zuerst, sonst ein Wort aus dem Namen */
 function alike(name,tags){
@@ -106,7 +109,7 @@ async function byCode(code){
   const a=f&&alike(f.name,f.tags);
   if(a)return openFood({...a,name:f.name||a.name,like:a.name,portion:f.portion||a.portion,code});
   cur={code,name:f?.name||''};$('q').value='';own();
-  msg(st===0?'Keine Verbindung zur Produktdatenbank. Wähle unten einen ähnlichen Durchschnittswert oder versuch es später noch einmal.':st===429||st>=500?'Die Produktdatenbank ist gerade überlastet. Warte eine Minute oder wähle unten einen ähnlichen Durchschnittswert.':`${f?.name?`„${f.name}“ steht ohne Nährwerte in der Datenbank.`:'Dieses Produkt steht nicht in der Datenbank.'} Wähle unten, was am ehesten passt, oder trag die Werte von der Packung selbst ein. Beim nächsten Scan ist es dann gespeichert.`)}
+  msg(st===0?'Keine Verbindung zur Produktdatenbank. Wähle unten einen ähnlichen Durchschnittswert oder versuch es später noch einmal.':st===429||st>=500?'Die Produktdatenbank ist gerade überlastet. Warte eine Minute oder wähle unten einen ähnlichen Durchschnittswert.':`${f?.name?`„${f.name}“ steht ohne Nährwerte in der Datenbank.`:'Dieses Produkt steht nicht in der Datenbank.'} Wähle unten, was am ehesten passt, oder tippe auf „Selbst eintragen“ und fotografier die Nährwerttabelle. Beim nächsten Scan ist es dann gespeichert.`)}
 async function photo(file){
   if(!file)return;msg('Ich lese den Barcode …');let c;
   try{c=await canvas(file)}catch{return msg('Dieses Bild kann ich nicht öffnen.')}
@@ -135,14 +138,27 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)off
 
 
 /* Lebensmittel-Formular */
+function chips(f,ml){const set=[...new Set([f.last,f.portion,50,100,150,200,250].filter(x=>x>0))].slice(0,6);
+  $('chips').innerHTML=set.map(x=>`<button type="button" data-g="${x}">${fmt(x,1)} ${ml?'ml':'g'}</button>`).join('')}
+let lab=0;const reading=on=>{$('scan').disabled=on;$('scan').textContent=on?'Ich lese die Tabelle …':'Nährwerttabelle fotografieren'};
+/* Foto der Nährwerttabelle: füllt nur das Formular, gespeichert wird erst nach Kontrolle */
+async function label(file){
+  if(!file||!$('food').open)return;const my=++lab,s=$('src'),say=t=>{s.hidden=false;s.textContent=t};reading(true);say('Ich lese die Tabelle. Das kann eine halbe Minute dauern, das Foto bleibt auf deinem Gerät.');
+  let r;try{r=await LABEL.read(await canvas(file,3600))}catch{r=null}
+  if(my!==lab||!$('food').open)return;reading(false);
+  if(!r)return say('Das Foto konnte ich nicht auswerten. Trag die Werte bitte selbst ein.');
+  const N=[['k','kcal'],['p','Protein'],['c','Kohlenhydrate'],['f','Fett']],got=N.filter(([x])=>r[x]!=null),miss=N.filter(([x])=>r[x]==null).map(x=>x[1]);
+  if(!got.length)return say('Auf dem Foto habe ich keine Nährwerte gefunden. Fotografier nur die Tabelle, gerade von vorn, hell und ohne Spiegelung.');
+  for(const[x]of N)$('f-'+x).value=inp(r[x]);
+  if(r.ml&&$('f-unit').selectedIndex!==1)$('f-unit').selectedIndex=2;cur={...cur,est:false,like:null,portion:r.portion||cur.portion};chips(cur,$('f-unit').selectedIndex===2);
+  say('Vom Foto gelesen. Vergleiche die Werte pro 100 g unten mit der Packung, einzelne Ziffern können falsch sein.'+(miss.length?` Nicht lesbar: ${miss.join(', ')}. Trag das bitte nach.`:''));calc()}
 function openFood(f){
   off();cur={...f};const ed=!!f.date,ml=!!f.ml;
   $('foodt').textContent=ed?'Eintrag ändern':'Wie viel davon?';$('f-name').value=f.name||'';$('f-k').value=inp(f.k);$('f-p').value=inp(f.p);$('f-c').value=inp(f.c);$('f-f').value=inp(f.f);
   $('f-unit').selectedIndex=ml?2:0;$('f-amt').value=ed?inp(f.g):'';
   $('f-meal').innerHTML=MEALS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('f-meal').value=ed?f.meal:meal;
   const s=$('src');s.hidden=!(f.from||f.est);s.textContent=f.est?(f.like?`Für dieses Produkt fehlen die Nährwerte. Ich rechne mit dem Durchschnitt für „${f.like}“.`:'Durchschnittswert, kein genauer Wert.')+' Steht die Tabelle auf der Packung, trag sie unten ein.':'Aus Open Food Facts, von Nutzern gepflegt. Vergleiche kurz mit der Packung.'+(f.miss?.length?` Es fehlt: ${f.miss.join(', ')}.`:'');
-  const set=[...new Set([f.last,f.portion,50,100,150,200,250].filter(x=>x>0))].slice(0,6);
-  $('chips').innerHTML=set.map(x=>`<button type="button" data-g="${x}">${fmt(x,1)} ${ml?'ml':'g'}</button>`).join('');
+  chips(f,ml);reading(false);
   $('del').hidden=!ed;$('add').close();calc();$('food').showModal();if(f.name)$('f-amt').focus();else $('f-name').focus()}
 function form(){const u=$('f-unit');return{name:$('f-name').value.trim(),g:num($('f-amt').value)*+u.value,ml:u.selectedIndex===2,meal:+$('f-meal').value,k:num($('f-k').value),p:num($('f-p').value)||0,c:num($('f-c').value)||0,f:num($('f-f').value)||0}}
 function calc(){const x=form(),t=x.g>0?cal(x):{k:0,p:0,c:0,f:0};$('o-k').textContent=fmt(t.k);$('o-m').innerHTML=`P ${fmt(t.p,1)} g · K ${fmt(t.c,1)} g<br>F ${fmt(t.f,1)} g`;
@@ -169,10 +185,11 @@ $('wk').onclick=e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d)};
 $('meals').onclick=e=>{const a=e.target.closest('[data-add]'),r=e.target.closest('[data-e]');if(a)openAdd(+a.dataset.add);if(r){const x=ents.find(x=>x.id===r.dataset.e);if(x)openFood(x)}};
 $('own').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{p,f,h}=b.dataset;if(p){const{id,date,...x}=prods.find(x=>x.id===p);openFood(x)}else if(h)openFood(hits[h]);else if(f){const x=FOODS[f];openFood({...x,code:cur?.code||null,name:cur?.name||x.name,like:cur?.code?x.name:null})}};
 $('photo').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];photo(f);e.target.value=''};
+$('scan').onclick=()=>$('lfile').click();$('lfile').onchange=e=>{const f=e.target.files[0];label(f);e.target.value=''};$('food').addEventListener('close',()=>lab++);
 $('live').onclick=live;$('stop').onclick=()=>{off();msg('')};$('torch').onclick=()=>{lit=!lit;stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch:lit}]}).catch(()=>{})};
 $('snap').onclick=async()=>{const v=$('vid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);msg('Ich lese den Barcode …');const code=await read(c,true);if(!stream)return;if(code){off();byCode(code)}else msg('Noch kein Barcode lesbar. Geh etwas weiter weg, bis das Bild scharf ist.')};
 $('q').oninput=()=>{hits=null;own()};$('find').onsubmit=e=>{e.preventDefault();find($('q').value.trim())};
-$('hand').onclick=()=>{const q=$('q').value.trim();openFood({code:cur?.code||null,name:/^\d*$/.test(q)?cur?.name||'':q})};
+$('hand').onclick=()=>{const q=$('q').value.trim();const n=/^\d*$/.test(q)?cur?.name||'':q;openFood({code:cur?.code||null,name:n,ml:!!alike(n,[])?.ml})};
 $('copy').onclick=async()=>{const l=ents.filter(e=>e.date===plus(day,-1)&&e.meal===meal),d=day,rs=[];$('copy').disabled=true;for(const e of l){const r=ent();if(await ok(r.set({...strip(e),date:d,at:Date.now()})))rs.push(r)}$('copy').disabled=false;$('add').close();if(rs.length)toast(`${rs.length} ${rs.length>1?'Einträge':'Eintrag'} übernommen`,()=>Promise.all(rs.map(r=>r.delete())))};
 $('ff').oninput=calc;$('ff').onsubmit=save;
 $('chips').onclick=e=>{const g=e.target.dataset.g;if(g){if($('f-unit').selectedIndex===1)$('f-unit').selectedIndex=0;$('f-amt').value=inp(+g);calc()}};
