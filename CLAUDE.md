@@ -30,6 +30,7 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - `quantity` in `FL` behalten: Ohne das Feld fehlen neben `nutriments` Menge und Einheit (ml)
 - Fehlt die Einheit, entscheidet `liquid` nach Kategorie oder Name über ml
 - Nährwertfoto: füllt nur das Formular. Makros nur übernehmen, wenn sie rechnerisch zu den kcal passen, sonst Feld leer lassen. Leer ist besser als falsch
+- Mehrere Sorten auf einer Packung (`sorts` in `label.js`, ab drei ähnlichen kcal-Spalten): jede Spalte einzeln lesen und den Nutzer an den kcal wählen lassen, nie selbst eine Sorte raten. Erprobt an nur einer Dose (Bodylab Whey)
 - Geschätzte Werte immer als geschätzt kennzeichnen (`est`), nie als echte Produktwerte ausgeben
 - Limits: 15 Produktabfragen und 10 Suchen pro Minute. Keine Suche beim Tippen
 - Lizenzhinweis auf Open Food Facts (ODbL) steht in den Einstellungen, nicht entfernen
