@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>TryHarder</title>
+<meta name="description" content="Kalorien und Makros tracken per Barcode-Scan">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TryHarder">
+<meta name="theme-color" content="#ffcb2e" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2e2506" media="(prefers-color-scheme:dark)">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Sofia Sans";font-weight:400;src:url(fonts/s400.woff2)}@font-face{font-family:"Sofia Sans";font-weight:600;src:url(fonts/s600.woff2)}@font-face{font-family:"Sofia Sans";font-weight:700;src:url(fonts/s700.woff2)}
+@font-face{font-family:"Sofia Sans Condensed";font-weight:800;src:url(fonts/c800.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16140f);--ink:light-dark(#1c1910,#f6f0df);--top:light-dark(#ffcb2e,#2e2506);--bar:light-dark(#1c1910,#ffcb2e);--soft:light-dark(#f4f1e8,#24211a);--line:light-dark(#dcd7c8,#3b372c);--mut:light-dark(#625c4b,#b5ad98);--hot:light-dark(#c4320f,#ff8a66);--btn:light-dark(#1c1910,#ffcb2e);--btnt:light-dark(#fff,#1c1910)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#fff;--ink:#1c1910;--top:#ffcb2e;--bar:#1c1910;--soft:#f4f1e8;--line:#dcd7c8;--mut:#625c4b;--hot:#c4320f;--btn:#1c1910;--btnt:#fff}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:25px}p{margin:0}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--soft);font-weight:600;cursor:pointer}
+button.main{background:var(--btn);color:var(--btnt)}button.bare{background:none}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+label{display:block;font-size:14px;font-weight:600}label input,label select{margin-top:4px;font-size:16px;font-weight:400}
+small,.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--top);padding-block:10px 22px}
+.brand{font-size:20px;text-align:center}.inst{background:var(--soft);padding:14px 0}.inst .in{display:flex;gap:12px;align-items:center}.inst p{flex:1}
+.nav{display:flex;align-items:center;gap:4px;margin-inline:-10px}.nav h1{flex:1;text-align:center;font-size:24px}.nav button{background:none;font-size:20px;padding:8px 14px}
+.sum{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:8px}
+.sum .num{font-size:clamp(64px,19vw,104px);line-height:.85;font-variant-numeric:tabular-nums}
+.sum p:last-child{text-align:right}.sum b{font-size:22px;display:block;line-height:1.1}
+#code{display:flex;height:84px;margin:16px 0 6px;align-items:stretch}
+#code i{background:var(--bar);opacity:.16;margin-right:auto;transition:opacity .3s}#code i.on{opacity:1}#code.over i{background:var(--hot)}
+.mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+.mac b{font-size:20px}.mac div div{height:6px;background:color-mix(in srgb,var(--bar) 18%,transparent);margin-top:4px}.mac i{display:block;height:100%;background:var(--bar)}
+#note{background:var(--hot);color:var(--btnt);padding:10px 0;font-weight:600}
+</style>
+<header class="top"><div class="in">
+  <p class="num brand">TryHarder</p>
+  <div class="nav"><button id="prev" aria-label="Tag zurück">‹</button><h1 id="day">Heute</h1><button id="next" aria-label="Tag vor">›</button></div>
+  <div class="sum"><p><span class="num" id="kcal">0</span><br>kcal gegessen</p><p><b id="left">–</b><span id="leftl">kcal übrig</span></p></div>
+  <div id="code" role="img" aria-label="Fortschritt"></div>
+  <div class="mac" id="mac"></div>
+</div></header>
+<div class="inst" id="inst" hidden><div class="in"><p id="instt"></p><button class="main" id="instb" hidden>Installieren</button></div></div>
+<div id="note" role="status" hidden><div class="in" id="notet"></div></div>
+
+<style>
+.meal{padding-block:20px 12px;border-bottom:1px solid var(--line)}
+.mh{display:flex;align-items:center;gap:10px}.mh h2{flex:1}.mh span{font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;width:100%;text-align:left;gap:12px;background:none;border-radius:0;padding:9px 0;font-weight:400;align-items:center}
+.row span:first-child{flex:1;overflow-wrap:anywhere}.row small{display:block}.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row+.row{border-top:1px solid var(--line)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:190px;position:relative;margin-top:14px}
+.wk button{background:none;padding:0;display:flex;flex-direction:column;justify-content:end;align-items:stretch;text-align:center;font-size:13px;border-radius:4px;height:190px}
+.wk i{display:block;background:var(--ink);opacity:.35;min-height:2px;margin-block:3px}.wk .sel i{opacity:1;background:var(--top)}:root .wk .sel i{background:light-dark(#ffb800,#ffcb2e)}
+.goal{position:absolute;left:0;right:0;border-top:2px dashed var(--hot);pointer-events:none}
+.sec{padding-block:24px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+<main class="in">
+  <div id="meals"></div>
+  <section class="sec"><h2>Diese Woche</h2><p class="mut" id="avg"></p><div class="wk" id="wk"></div>
+  <div class="acts"><button id="goalb">Tagesziel ändern</button><button id="exp">Daten sichern</button><button id="imp">Daten laden</button></div><input type="file" id="ifile" hidden><p class="mut" style="margin-top:14px">Produktdaten: <a href="https://de.openfoodfacts.org">Open Food Facts</a>, Lizenz ODbL. Deine Einträge bleiben auf diesem Gerät.</p></section>
+</main>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:94dvh;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0009}@media(min-width:640px){dialog{margin:auto;border-radius:20px}}
+.sh{padding:16px 16px 24px;display:grid;gap:14px}.dh{display:flex;align-items:center;gap:8px}.dh h2{flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:420px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big{min-height:84px;font-size:19px;width:100%;display:grid;place-content:center;text-align:center}
+.inl{display:flex;gap:8px}.inl input{flex:1}.inl button{flex:none}
+.out{background:var(--top);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:end;gap:10px}.out .num{font-size:42px}
+#msg,#warn{padding:10px 12px;border-radius:10px;background:var(--soft)}#warn{color:var(--hot);font-weight:600}
+video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background:#000}
+.chips{display:flex;flex-wrap:wrap;gap:6px}a{color:inherit}
+#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;min-height:56px}#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
+</style>
+<dialog id="add" aria-labelledby="addt"><div class="sh">
+  <div class="dh"><h2 id="addt">Hinzufügen</h2><button class="bare" data-x>Schließen</button></div>
+  <button class="main big" id="live">Barcode scannen</button>
+  <input type="file" id="file" accept="image/*" hidden>
+  <div id="cam" hidden><video id="vid" playsinline muted></video><div class="inl" style="margin-top:8px"><button class="main" id="snap" style="flex:1">Auslösen</button><button id="torch" hidden>Licht</button><button id="stop">Kamera aus</button></div></div>
+  <form class="inl" id="find"><input id="q" aria-label="Name oder Barcode-Nummer" placeholder="Name oder Barcode-Nummer" autocomplete="off" enterkeyhint="search"><button>Suchen</button></form>
+  <div id="msg" role="status" hidden></div>
+  <div class="acts" id="alts" style="margin:0"><button id="photo">Bild aus Galerie</button><button id="hand">Selbst eintragen</button><button id="copy">Von gestern übernehmen</button></div>
+    <div><b id="ownt">Zuletzt gegessen</b><div id="own"></div></div>
+</div></dialog>
+
+<dialog id="food" aria-labelledby="foodt"><form class="sh" id="ff">
+  <div class="dh"><h2 id="foodt">Lebensmittel</h2><button type="button" class="bare" data-x>Abbrechen</button></div>
+  <p id="src" class="mut" hidden></p>
+  <label>Name<input id="f-name" required maxlength="120" autocomplete="off"></label>
+  <div><div class="inl"><label style="flex:2">Wie viel hast du genommen?<input id="f-amt" inputmode="decimal" required autocomplete="off"></label><label style="flex:1">Einheit<select id="f-unit"><option value="1">g</option><option value="1000">kg</option><option value="1" data-ml="1">ml</option></select></label></div>
+  <div class="chips" id="chips" style="margin-top:8px"></div></div>
+  <div class="out" aria-live="polite"><span><span class="num" id="o-k">0</span> kcal</span><span id="o-m" style="text-align:right"></span></div>
+  <label>Mahlzeit<select id="f-meal"></select></label>
+  <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;padding:0 0 6px">Nährwerte pro 100 g oder 100 ml</legend>
+  <div class="four"><label>kcal<input id="f-k" inputmode="decimal" required></label><label>Protein g<input id="f-p" inputmode="decimal"></label><label>Kohlenh. g<input id="f-c" inputmode="decimal"></label><label>Fett g<input id="f-f" inputmode="decimal"></label></div></fieldset>
+  <p id="warn" hidden></p>
+  <button class="main" id="save" style="min-height:54px;font-size:18px">Speichern</button>
+  <button type="button" id="del" hidden style="color:var(--hot)">Eintrag löschen</button>
+</form></dialog>
+
+<dialog id="goal" aria-labelledby="goalt"><form class="sh" id="gf">
+  <div class="dh"><h2 id="goalt">Tagesziel</h2><button type="button" class="bare" data-x>Abbrechen</button></div>
+  <div class="two"><label>Kalorien<input id="g-k" inputmode="numeric" required></label><label>Protein g<input id="g-p" inputmode="numeric" required></label><label>Kohlenhydrate g<input id="g-c" inputmode="numeric" required></label><label>Fett g<input id="g-f" inputmode="numeric" required></label></div>
+  <details id="calc"><summary style="font-weight:700;min-height:44px;padding:10px 0">Ziel ausrechnen lassen</summary><div class="two">
+  <label>Geschlecht<select id="c-s"><option value="5">Mann</option><option value="-161">Frau</option></select></label><label>Alter<input id="c-a" inputmode="numeric"></label><label>Gewicht kg<input id="c-w" inputmode="decimal"></label><label>Größe cm<input id="c-h" inputmode="numeric"></label>
+  <label>Training<select id="c-t"><option value="1.4">0-2x pro Woche</option><option value="1.55" selected>3-4x pro Woche</option><option value="1.7">5-6x pro Woche</option></select></label><label>Ziel<select id="c-z"><option value="250">Aufbauen</option><option value="0" selected>Halten</option><option value="-300">Langsam abnehmen</option></select></label></div>
+  <button type="button" id="c-go" style="width:100%;margin-top:10px">Ausrechnen und übernehmen</button></details>
+  <p class="mut" id="g-sum"></p><button class="main">Speichern</button>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+
+<script src="foods.js"></script>
+<script async src="lib/zxing.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
