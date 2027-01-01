@@ -15,6 +15,7 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`
 - Nährwerte (`k p c f`) stehen immer pro 100 g/ml, `g` ist die gegessene Menge
 - Freiwillig, auch pro 100 g: `sat sug fib salt`. Fehlen sie oder sind sie `null`, heißt das unbekannt, nie 0. `tried` heißt: schon bei Open Food Facts nachgefragt
+- Durchschnittswerte in `foods.js` haben diese vier Werte auch. `avgX` ergänzt damit ältere geschätzte Einträge nur in der Anzeige
 - Tagesübersicht (`detail`): Summen mit Lücken als „mind.“ zeigen. Farben `--cp --cc --cf` sind auf Farbfehlsichtigkeit geprüft
 - Gespeicherte Daten müssen nach jedem Update lesbar bleiben. Format nie ohne Migration ändern
 - Der Speicher hängt an der Internetadresse. Ein Domainwechsel geht nur über „Daten sichern“ und „Daten laden“
@@ -36,5 +37,5 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - Auf 360 px Breite sowie hell und dunkel prüfen. iOS nur auf einem echten iPhone abnehmen
 
 ## Offen
-- Nährwertfoto auf echten Handys prüfen: Tempo und Trefferquote (am PC 25 echte Packungsfotos: 13 vollständig gelesen, 1 davon falsch)
+- Nährwertfoto auf echten Handys prüfen: Tempo und Trefferquote (am PC 25 echte Packungsfotos: 13 vollständig gelesen, 1 davon falsch; von den freiwilligen Werten 22 von 23 ausgefüllten richtig)
 - Live-Scan auf echtem iPhone und Android-Handy prüfen (am PC mit simulierter Kamera und ZXing geprüft)
