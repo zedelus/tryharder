@@ -6,6 +6,8 @@ const LABEL = (() => {
     c: /kohlen.{0,2}[hb][yv]d|carbo[hb][yv]|^\W*glucides/i,
     p: /^\W*(?:eiw[ea]i|e[il]w[ea][il1]|prot[eéèäa][il1]n)/i
   };
+  /* Freiwillige Werte. Jede Zeile liegt zwischen zwei Hauptzeilen */
+  const EXTRA = { sat: /ges[äa]t?tigt|fetts[äa]u|saturate/i, sug: /zucker|sugar/i, fib: /ballast|^\W*fib(?:re|er)/i, salt: /^\W*sa[l1i][zt](?![a-zäöü])/i };
   const ENERGY = /^\W*(?:energ|br[ea]nnw)/i;
   const STOP = /davon|ges[äa]ttigt|fetts[äa]u|saturate|zucker|sugar|ballast|fibre|^\W*salz|^\W*salt/i;
   const toNum = s => +s.replace(',', '.');
@@ -78,9 +80,27 @@ const LABEL = (() => {
       const n = r[Math.min(col, r.length - 1)]; if (!n || key === 'p' && /^100/.test(n.t)) continue;
       for (const [v, g] of variants(n.t, n.unit || unit)) s[key].set(v, (s[key].get(v) || 0) + g * q);
     }
+
+    s.passes++;
+    const yF1 = F[0]?.y, yP = P[0]?.y, ySalt = salt.length ? Math.min(...salt) : null, lim = { sat: [yF1, yC], sug: [yC, yP], fib: [yC, ySalt ?? (yP == null ? null : yP + H * 5)], salt: [yP ?? yC, yP == null ? null : yP + H * 9] };
+    for (const key of X) {
+      const [from, to] = lim[key]; if (from == null || to == null) continue;
+      const seen = new Set(), here = new Map();
+      for (const w of W) {
+        if (!EXTRA[key].test(w.t) || w.y < from + H * .5 || w.y > to + (key === 'salt' ? 0 : -H * .4)) continue;
+        const line = row(w), unit = line.some(v => /^\(.{1,2}\)?$|^@$/.test(v.t)), n = nums(line)[Math.min(col, nums(line).length - 1)]; if (!n || seen.has(n.w)) continue;
+        seen.add(n.w);
+        /* Salz unter 1 g hat zwei Nachkommastellen: "0,19" kann 0,1 g oder 0,19 heißen und bleibt deshalb unentschieden */
+        const raw = n.w.t.match(/\d+[.,]\d{1,3}/)?.[0], open = n.unit || unit;
+        const list = key === 'salt' && raw && toNum(raw) < 1 ? (/\d{3}$/.test(raw) ? [[toNum(!open && raw.endsWith('9') ? raw.slice(0, -1) : raw), 1]] : !open && raw.endsWith('9') ? [[toNum(raw), 1], [toNum(raw.slice(0, -1)), 1]] : [[toNum(raw), 1]]) : [...variants(key !== 'salt' && /^\d+[.,]\d9$/.test(n.t) ? n.t.slice(0, -1) : n.t, open)];
+        for (const [v, g] of list) here.set(v, Math.max(here.get(v) || 0, g));
+      }
+      for (const [v, g] of here) s[key].set(v, (s[key].get(v) || 0) + g);
+    }
   }
 
-  const fresh = () => ({ k: new Map(), k1: new Map(), p: new Map(), c: new Map(), f: new Map(), ml: 0, g: 0, portion: [] });
+  const X = Object.keys(EXTRA);
+  const fresh = () => ({ passes: 0, sat: new Map(), sug: new Map(), fib: new Map(), salt: new Map(), k: new Map(), k1: new Map(), p: new Map(), c: new Map(), f: new Map(), ml: 0, g: 0, portion: [] });
   const top = m => [...m].sort((a, b) => b[1] - a[1]);
 
   /* Beste Kombination, deren Energie zu den kcal passt. Ballaststoffe dürfen etwas fehlen. Sonst bleiben die Makros leer */
@@ -94,6 +114,11 @@ const LABEL = (() => {
     l.sort((a, b) => b.score - a.score); const best = l[0];
     /* Gibt es eine fast gleich gute, aber andere Lesart, ist das Ergebnis nicht sicher */
     if (best && best.weak >= .5 && !l.some(x => x.score > best.score - .45 && ['p', 'c', 'f'].some(i => Math.abs(x[i] - best[i]) > Math.max(.3, best[i] * .03)))) Object.assign(r, { k: best.k, p: best.p, c: best.c, f: best.f, sure: true });
+    for (const k of X) r[k] = null;
+    if (r.sure) {
+      const max = { sat: r.f + .05, sug: r.c + .05, fib: 100.5 - r.p - r.c - r.f, salt: Math.min(12, 100.5 - r.p - r.c - r.f) };
+      for (const k of X) { const t = top(s[k]).filter(([v]) => v <= max[k]); if (t[0]?.[1] >= 1.25 && !(t[1]?.[1] > t[0][1] * .6)) r[k] = t[0][0]; }
+    }
     /* Einzelne Werte nur, wenn ein anderer ganz fehlt. Widersprechen sie sich, bleibt alles leer */
     if (!r.sure) {
       const b = ['p', 'c', 'f'].map(i => top(s[i])).map(t => t[0]?.[1] >= 1 ? t : []), v = b.map(t => t[0]?.[0] ?? null);
@@ -144,6 +169,7 @@ const LABEL = (() => {
           await w.setParameters({ tessedit_pageseg_mode: psm });
           const l = flat((await w.recognize(c, {}, { text: false, blocks: true })).data); gather(l, s); s.area = area(l, c) || s.area; r = decide(s);
         }
+        /* Immer beide Durchgänge einer Größe: die freiwilligen Werte brauchen eine zweite Bestätigung */
         if (r.sure) return r;
       }
       /* Tabelle füllt das Foto nicht aus: Ausschnitt vergrößern und noch einmal lesen */

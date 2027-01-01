@@ -4,6 +4,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const MEALS=['Frühstück','Mittagessen','Abendessen','Snacks'],MK=[['p','Protein'],['c','Kohlenh.'],['f','Fett']];
 /* Weitere Nährwerte pro 100 g, freiwillig: fehlen sie (auch in alten Einträgen), gelten sie als unbekannt und nie als 0 */
 const XK=['sat','sug','fib','salt'],noX=p=>XK.every(k=>p[k]==null);
+/* Ältere Einträge mit Durchschnittswerten: weitere Nährwerte aus der Liste ergänzen, nur wenn Name und kcal noch übereinstimmen */
+const avgX=e=>{if(!e.est||!noX(e))return e;const a=FOODS.find(f=>(f.name===e.name||f.name===e.like)&&f.k===e.k);return a?{...e,...Object.fromEntries(XK.map(k=>[k,a[k]]))}:e};
 const fmt=(n,d=0)=>(+n||0).toLocaleString('de-DE',{maximumFractionDigits:d});
 const num=v=>{v=String(v).trim().replace(/\s/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return v===''?NaN:+v};
 const inp=n=>n==null||isNaN(n)?'':String(Math.round(n*1000)/1000).replace('.',',');
@@ -54,26 +56,26 @@ const ok=async p=>{try{await p;return true}catch{note('Speichern hat nicht gekla
 const ND=[['k','Kalorien','kcal',0],['p','Protein','g',0],['c','Kohlenhydrate','g',0],['sug','davon Zucker','g',1],['f','Fett','g',0],['sat','davon gesättigte Fettsäuren','g',1],['fib','Ballaststoffe','g',1],['salt','Salz','g',2]];
 const REF={sug:[90,'höchstens'],sat:[20,'höchstens'],fib:[30,'mindestens'],salt:[6,'höchstens']};
 const amt=(e,k)=>e[k]==null?null:e[k]*e.g/100;
-let pick='k';
+let pick='k';const dayList=()=>ents.filter(e=>e.date===day).map(avgX);
 function detail(){
-  const l=ents.filter(e=>e.date===day).sort((a,b)=>a.meal-b.meal||a.at-b.at),t={},has={};
+  const l=dayList().sort((a,b)=>a.meal-b.meal||a.at-b.at),t={},has={};
   for(const[k]of ND){const v=l.map(e=>amt(e,k)).filter(v=>v!=null);has[k]=v.length;t[k]=v.reduce((a,b)=>a+b,0)}
   $('dett').textContent='Nährwerte: '+$('day').textContent;$('from').hidden=$('d-t').hidden=!l.length;
   if(!l.length){$('detc').innerHTML='<p class="mut">An diesem Tag ist noch nichts eingetragen.</p>';return}
   const r=Math.round(goal.k)-Math.round(t.k),en=[['p','Protein',4,'--cp'],['c','Kohlenh.',4,'--cc'],['f','Fett',9,'--cf']].map(([k,n,q,c])=>({k,n,c,e:t[k]*q})),sum=en.reduce((a,x)=>a+x.e,0);
   const bar=(n,v,d,max,txt,sub='',hot=false)=>`<div class="bar"><div><span>${n}</span><span><b>${txt}</b></span></div><div class="trk"><i style="width:${Math.min(100,max>0?v/max*100:0)}%"></i></div>${sub?`<small class="${hot?'hot':''}">${sub}</small>`:''}</div>`;
   const goalBar=([k,n,,d])=>bar(n,t[k],d,goal[k],`${fmt(t[k],d)} von ${fmt(goal[k])} g`);
-  const refBar=([k,n,u,d])=>{const[m,w]=REF[k],part=has[k]<l.length,over=w==='höchstens'&&t[k]>m;n=n.replace('davon ','');n=n[0].toUpperCase()+n.slice(1);
+  const refBar=([k,n,u,d])=>{const[m,w]=REF[k],gs=l.filter(e=>e.est&&e[k]!=null).length,part=has[k]<l.length,over=w==='höchstens'&&t[k]>m;n=n.replace('davon ','');n=n[0].toUpperCase()+n.slice(1);
     if(!has[k])return bar(n,0,d,m,'keine Angabe','Bei keinem Eintrag bekannt');
-    return bar(n,t[k],d,m,`${part?'mind. ':''}${fmt(t[k],d)} g`,`${over?'▲ Über dem Richtwert: ':'Richtwert: '}${w} ${m} g${part?`. Bekannt bei ${has[k]} von ${l.length} Einträgen`:''}`,over)};
+    return bar(n,t[k],d,m,`${part?'mind. ':''}${fmt(t[k],d)} g`,`${over?'▲ Über dem Richtwert: ':'Richtwert: '}${w} ${m} g${part?`. Bekannt bei ${has[k]} von ${l.length} Einträgen${gs?`, ${gs} davon geschätzt`:''}`:gs?`. ${gs} von ${l.length} Einträgen geschätzt`:''}`,over)};
   const late=new Set(l.filter(needs).map(e=>e.code)).size;
   $('detc').innerHTML=`<div class="hero"><p><span class="num">${fmt(t.k)}</span><br>kcal gegessen</p><p><b>${fmt(Math.abs(r))} kcal</b><br>${r<0?'über dem Ziel':'bis zum Ziel'}</p></div>`+
     (sum>0?`<section><h3>Woraus die Energie kommt</h3><div class="split" role="img" aria-label="${en.map(x=>`${x.n} ${fmt(x.e/sum*100)} Prozent`).join(', ')}">${en.filter(x=>x.e>0).map(x=>`<i style="flex:${x.e} 0 0;background:var(${x.c})"></i>`).join('')}</div><div class="leg">${en.map(x=>`<div><i style="background:var(${x.c})"></i>${x.n}<b>${fmt(x.e/sum*100)} %</b><small>${fmt(t[x.k])} g</small></div>`).join('')}</div></section>`:'')+
     `<section><h3>Deine Ziele</h3>${ND.filter(x=>'pcf'.includes(x[0])).map(goalBar).join('')}</section>`+
     `<section><h3>Weitere Nährwerte</h3>${ND.filter(x=>REF[x[0]]).map(refBar).join('')}${late?`<button type="button" id="late">Fehlende Werte nachladen</button>`:''}<p class="mut">Richtwerte für Erwachsene bei 2.000 kcal am Tag, nicht persönlich berechnet.</p></section>`;
   $('d-n').innerHTML=ND.map(([k,n])=>`<option value="${k}"${k===pick?' selected':''}>${n.replace('davon ','').replace(/^./,c=>c.toUpperCase())}</option>`).join('');sources(l,t);
-  $('d-tab').innerHTML=`<table><tr><th scope="col">Lebensmittel</th>${ND.map(([,n,u])=>`<th scope="col">${n.replace('davon ','').replace('gesättigte Fettsäuren','ges. Fett')} ${u}</th>`).join('')}</tr>${l.map(e=>`<tr><td>${esc(e.name)}</td>${ND.map(([k,,,d])=>`<td>${e[k]==null?'–':fmt(amt(e,k),d)}</td>`).join('')}</tr>`).join('')}<tr><th scope="row">Summe</th>${ND.map(([k,,,d])=>`<th>${has[k]?(has[k]<l.length?'mind. ':'')+fmt(t[k],d):'–'}</th>`).join('')}</tr></table>`}
-function sources(l=ents.filter(e=>e.date===day)){
+  $('d-tab').innerHTML=`<table><tr><th scope="col">Lebensmittel</th>${ND.map(([,n,u])=>`<th scope="col">${n.replace('davon ','').replace('gesättigte Fettsäuren','ges. Fett')} ${u}</th>`).join('')}</tr>${l.map(e=>`<tr><td>${esc(e.name)}${e.est?'<br><small>geschätzt</small>':''}</td>${ND.map(([k,,,d])=>`<td>${e[k]==null?'–':fmt(amt(e,k),d)}</td>`).join('')}</tr>`).join('')}<tr><th scope="row">Summe</th>${ND.map(([k,,,d])=>`<th>${has[k]?(has[k]<l.length?'mind. ':'')+fmt(t[k],d):'–'}</th>`).join('')}</tr></table>`}
+function sources(l=dayList()){
   const[k,,u,d]=ND.find(x=>x[0]===pick),m=new Map();for(const e of l){const v=amt(e,k);if(v!=null)m.set(e.name,(m.get(e.name)||0)+v)}
   const a=[...m].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),top=a.slice(0,8),rest=a.slice(8).reduce((s,x)=>s+x[1],0);if(rest)top.push([`${a.length-8} weitere`,rest]);
   $('d-l').innerHTML=top.map(([n,v])=>`<div class="bar"><div><span>${esc(n)}</span><span><b>${fmt(v,d)} ${u}</b></span></div><div class="trk"><i style="width:${v/Math.max(...top.map(x=>x[1]))*100}%"></i></div></div>`).join('')||'<p class="mut">Dazu gibt es an diesem Tag keine Angaben.</p>'}
@@ -195,11 +197,11 @@ async function label(file){
   if(!r)return say('Das Foto konnte ich nicht auswerten. Trag die Werte bitte selbst ein.');
   const N=[['k','kcal'],['p','Protein'],['c','Kohlenhydrate'],['f','Fett']],got=N.filter(([x])=>r[x]!=null),miss=N.filter(([x])=>r[x]==null).map(x=>x[1]);
   if(!got.length)return say('Auf dem Foto habe ich keine Nährwerte gefunden. Fotografier nur die Tabelle, gerade von vorn, hell und ohne Spiegelung.');
-  for(const[x]of N)$('f-'+x).value=inp(r[x]);
+  for(const[x]of N)$('f-'+x).value=inp(r[x]);for(const x of XK)if(r[x]!=null){$('f-'+x).value=inp(r[x]);$('f-more').open=true}
   if(r.ml&&$('f-unit').selectedIndex!==1)$('f-unit').selectedIndex=2;cur={...cur,est:false,like:null,portion:r.portion||cur.portion};chips(cur,$('f-unit').selectedIndex===2);
   say('Vom Foto gelesen. Vergleiche die Werte pro 100 g unten mit der Packung, einzelne Ziffern können falsch sein.'+(miss.length?` Nicht lesbar: ${miss.join(', ')}. Trag das bitte nach.`:''));calc()}
 function openFood(f){
-  off();cur={...f};const ed=!!f.date,ml=!!f.ml;
+  off();f=avgX(f);cur={...f};const ed=!!f.date,ml=!!f.ml;
   $('foodt').textContent=ed?'Eintrag ändern':'Wie viel davon?';$('f-name').value=f.name||'';$('f-k').value=inp(f.k);$('f-p').value=inp(f.p);$('f-c').value=inp(f.c);$('f-f').value=inp(f.f);for(const k of XK)$('f-'+k).value=inp(f[k]);$('f-more').open=!noX(f);
   $('f-unit').selectedIndex=ml?2:0;$('f-amt').value=ed?inp(f.g):'';
   $('f-meal').innerHTML=MEALS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('f-meal').value=ed?f.meal:meal;
