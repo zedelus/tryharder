@@ -219,17 +219,23 @@ function chips(f,ml){const pc=pcs(),set=[...new Set(pc?[f.pc&&f.last,1,2,3,4]:[f
 let lab=0;const reading=on=>{$('scan').disabled=on;$('scan').textContent=on?'Ich lese die Tabelle …':'Nährwerttabelle fotografieren'};
 /* Foto der Nährwerttabelle: füllt nur das Formular, gespeichert wird erst nach Kontrolle */
 async function label(file){
-  if(!file||!$('food').open)return;const my=++lab,s=$('src'),say=t=>{s.hidden=false;s.textContent=t};reading(true);say('Ich lese die Tabelle. Das kann eine halbe Minute dauern, das Foto bleibt auf deinem Gerät.');
+  if(!file||!$('food').open)return;const my=++lab,s=$('src'),say=t=>{s.hidden=false;s.textContent=t};$('sorts').hidden=true;reading(true);say('Ich lese die Tabelle. Das kann eine Minute dauern, das Foto bleibt auf deinem Gerät.');
   let r;try{r=await LABEL.read(await canvas(file,3600))}catch{r=null}
   if(my!==lab||!$('food').open)return;reading(false);
   if(!r)return say('Das Foto konnte ich nicht auswerten. Trag die Werte bitte selbst ein.');
+  /* Mehrere Sorten auf einer Packung: der Nutzer wählt seine Spalte an den kcal */
+  if(r.sorts){for(const k of['k','p','c','f',...XK])$('f-'+k).value='';calc();say('Auf der Packung stehen mehrere Sorten. Such deine Sorte in der Tabelle und tippe hier auf die kcal aus ihrer Spalte. Fehlt deine, trag die Werte selbst ein.');
+    const b=$('sorts');b.hidden=false;b.innerHTML=r.sorts.map((x,i)=>`<button type="button" data-s="${i}" aria-pressed="false">${fmt(x.k)} kcal</button>`).join('');
+    b.onclick=e=>{const t=e.target.closest('[data-s]');if(!t)return;for(const x of b.children)x.setAttribute('aria-pressed',x===t);fill(r.sorts[t.dataset.s],say,true)};return}
+  fill(r,say)}
+function fill(r,say,all){
   const N=[['k','kcal'],['p','Protein'],['c','Kohlenhydrate'],['f','Fett']],got=N.filter(([x])=>r[x]!=null),miss=N.filter(([x])=>r[x]==null).map(x=>x[1]);
   if(!got.length)return say('Auf dem Foto habe ich keine Nährwerte gefunden. Fotografier nur die Tabelle, gerade von vorn, hell und ohne Spiegelung.');
-  for(const[x]of N)$('f-'+x).value=inp(r[x]);for(const x of XK)if(r[x]!=null){$('f-'+x).value=inp(r[x]);$('f-more').open=true}
+  for(const[x]of N)$('f-'+x).value=inp(r[x]);if(all)for(const x of XK)$('f-'+x).value='';for(const x of XK)if(r[x]!=null){$('f-'+x).value=inp(r[x]);$('f-more').open=true}
   if(r.ml&&$('f-unit').selectedIndex!==1)$('f-unit').selectedIndex=2;cur={...cur,est:false,like:null,portion:r.portion||cur.portion};chips(cur,$('f-unit').selectedIndex===2);
   say('Vom Foto gelesen. Vergleiche die Werte pro 100 g unten mit der Packung, einzelne Ziffern können falsch sein.'+(miss.length?` Nicht lesbar: ${miss.join(', ')}. Trag das bitte nach.`:''));calc()}
 function openFood(f){
-  off();f=avgX(f);cur={...f};const ed=!!f.date,ml=!!f.ml;
+  off();$('sorts').hidden=true;f=avgX(f);cur={...f};const ed=!!f.date,ml=!!f.ml;
   $('foodt').textContent=ed?'Eintrag ändern':'Wie viel davon?';$('f-name').value=f.name||'';$('f-k').value=inp(f.k);$('f-p').value=inp(f.p);$('f-c').value=inp(f.c);$('f-f').value=inp(f.f);for(const k of XK)$('f-'+k).value=inp(f[k]);$('f-more').open=!noX(f);
   $('f-unit').selectedIndex=ml?2:0;$('f-amt').value=ed?inp(f.g):'';
   $('f-meal').innerHTML=MEALS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('f-meal').value=ed?f.meal:meal;

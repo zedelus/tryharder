@@ -88,7 +88,7 @@ dialog::backdrop{background:#0009}@media(min-width:640px){dialog{margin:auto;bor
 .out{background:var(--top);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:end;gap:10px}.out .num{font-size:42px}
 #msg,#warn{padding:10px 12px;border-radius:10px;background:var(--soft)}#warn{color:var(--hot);font-weight:600}
 video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background:#000}
-.chips{display:flex;flex-wrap:wrap;gap:6px}a{color:inherit}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pick[hidden]{display:none}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg)}.chips{display:flex;flex-wrap:wrap;gap:6px}a{color:inherit}
 #toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;min-height:56px}#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
 </style>
 <dialog id="add" aria-labelledby="addt"><div class="sh">
@@ -105,6 +105,7 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
 <dialog id="food" aria-labelledby="foodt"><form class="sh" id="ff">
   <div class="dh"><h2 id="foodt">Lebensmittel</h2><button type="button" class="bare" data-x>Abbrechen</button></div>
   <p id="src" class="mut" hidden></p>
+  <div id="sorts" class="pick" role="group" aria-label="Sorte wählen" hidden></div>
   <label>Name<input id="f-name" required maxlength="120" autocomplete="off"></label>
   <div><div class="inl"><label style="flex:2">Wie viel hast du genommen?<input id="f-amt" inputmode="decimal" required autocomplete="off"></label><label style="flex:1">Einheit<select id="f-unit"><option value="1">g</option><option value="1000">kg</option><option value="1" data-ml="1">ml</option></select></label></div>
   <p class="mut" id="f-pc" style="margin-top:8px" hidden>Kapseln und Tabletten zählen ohne Nährwerte. Für Pulver wie Whey wähle g.</p>
