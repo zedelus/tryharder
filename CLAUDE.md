@@ -17,6 +17,9 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 
 ## Produktsuche
 1. eigene Produkte, 2. Open Food Facts per Barcode, 3. Durchschnitt nach Kategorie oder Name (`alike`), 4. Auswahl durch den Nutzer
+- CORS ist bei der Produktabfrage und beiden Suchadressen offen (im Browser geprüft am 01.01.2027)
+- Namenssuche: zuerst `search.openfoodfacts.org`, ohne brauchbare Treffer `cgi/search.pl`. Nur die zweite findet Marke plus Produkt, antwortet aber manchmal mit 503 (dann ein zweiter Versuch)
+- `quantity` in `FL` behalten: Ohne das Feld fehlen neben `nutriments` Menge und Einheit (ml)
 - Geschätzte Werte immer als geschätzt kennzeichnen (`est`), nie als echte Produktwerte ausgeben
 - Limits: 15 Produktabfragen und 10 Suchen pro Minute. Keine Suche beim Tippen
 - Lizenzhinweis auf Open Food Facts (ODbL) nicht entfernen
@@ -27,4 +30,4 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - Auf 360 px Breite sowie hell und dunkel prüfen. iOS nur auf einem echten iPhone abnehmen
 
 ## Offen
-- Echte Barcodes, CORS der beiden Suchadressen und Live-Scan auf iPhone und Android prüfen
+- Live-Scan auf echtem iPhone und Android-Handy prüfen (am PC mit simulierter Kamera und ZXing geprüft)

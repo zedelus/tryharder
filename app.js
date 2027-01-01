@@ -80,13 +80,16 @@ async function read(cv,thorough){
 async function canvas(file){const b=await createImageBitmap(file,{imageOrientation:'from-image'}),s=Math.min(1,2000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
 
 const get=async u=>{try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});return{st:r.status,d:parse(await r.text(),null)}}catch{return{st:0,d:null}}};
-const FL='code,product_name,product_name_de,brands,nutriments,categories_tags,product_quantity,product_quantity_unit,serving_quantity,nutrition_data_per';
+/* Ohne "quantity" lässt die API neben "nutriments" Menge und Einheit weg, Getränke stünden dann in g */
+const FL='code,product_name,product_name_de,brands,nutriments,categories_tags,quantity,product_quantity,product_quantity_unit,serving_quantity,nutrition_data_per';
 const val=v=>v==null||v===''||!isFinite(v)?null:Math.max(0,Math.round(+v*100)/100);
+/* Die Suche liefert Marken als "xx:gutes-land", die Produktabfrage als "Gutes Land, Kaufland" */
+const brand=b=>{const s=String((Array.isArray(b)?b[0]:b)||'').split(',')[0].trim(),n=s.replace(/^[a-z]{2}:/,'');return n===s||n!==n.toLowerCase()?n:n.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')};
 function food(p){
   const n=p.nutriments||{},kj=val(n['energy-kj_100g']??n.energy_100g),k=val(n['energy-kcal_100g'])??(kj==null?null:Math.round(kj/4.184));
-  const br=Array.isArray(p.brands)?p.brands[0]:String(p.brands||'').split(',')[0],nm=String(p.product_name_de||p.product_name||'').trim();
+  const br=brand(p.brands),nm=String(p.product_name_de||p.product_name||'').trim();
   const v={p:val(n.proteins_100g),c:val(n.carbohydrates_100g),f:val(n.fat_100g)},miss=[['p','Protein'],['c','Kohlenhydrate'],['f','Fett']].filter(([x])=>v[x]==null).map(x=>x[1]);
-  return{name:(nm.toLowerCase().includes(br.trim().toLowerCase())?nm:br.trim()+' '+nm).trim().slice(0,120),k,p:v.p||0,c:v.c||0,f:v.f||0,miss,ml:/^(ml|cl|l)$/i.test(p.product_quantity_unit||'')||p.nutrition_data_per==='100ml',portion:val(p.serving_quantity)||val(p.product_quantity),code:String(p.code||'')||null,tags:p.categories_tags||[],from:'off'}}
+  return{name:(nm.toLowerCase().includes(br.toLowerCase())?nm:br+' '+nm).trim().slice(0,120),k,p:v.p||0,c:v.c||0,f:v.f||0,miss,ml:/^(ml|cl|l)$/i.test(p.product_quantity_unit||'')||p.nutrition_data_per==='100ml',portion:val(p.serving_quantity)||val(p.product_quantity),code:String(p.code||'')||null,tags:p.categories_tags||[],from:'off'}}
 const full=f=>f.k!=null&&f.k<=900&&f.miss.length<3;
 /* Alternative: genaueste Kategorie zuerst, sonst ein Wort aus dem Namen */
 function alike(name,tags){
@@ -111,10 +114,16 @@ async function photo(file){
 async function find(q){
   if(!q)return;const d=q.replace(/\s/g,'');if(/^\d{8,14}$/.test(d))return valid(d)?byCode(d):msg('Diese Barcode-Nummer stimmt nicht. Prüf bitte die Ziffern.');
   const my=++job,e=encodeURIComponent(q);msg('Ich suche in Open Food Facts …');
-  let x=await get(`https://search.openfoodfacts.org/search?q=${e}&langs=de&page_size=30&fields=${FL}`),l=x.d?.hits;
-  if(!Array.isArray(l)){x=await get(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${e}&search_simple=1&action=process&json=1&lc=de&page_size=30&fields=${FL}`);l=x.d?.products}
+  const use=l=>Array.isArray(l)?l.map(food).filter(f=>f.name&&full(f)).slice(0,15):null;
+  let l=use((await get(`https://search.openfoodfacts.org/search?q=${e}&langs=de&page_size=30&fields=${FL}`)).d?.hits);
   if(my!==job||!$('add').open)return;
-  hits=Array.isArray(l)?l.map(food).filter(f=>f.name&&full(f)).slice(0,15):null;
+  /* Marke plus Produkt ("ja! skyr") findet nur die zweite Adresse, deshalb auch bei 0 Treffern */
+  if(!l?.length){
+    const u=`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${e}&search_simple=1&action=process&json=1&lc=de&page_size=30&fields=${FL}`;let x=await get(u);
+    if(x.st===503){await new Promise(r=>setTimeout(r,2000));if(my!==job||!$('add').open)return;x=await get(u)}
+    l=use(x.d?.products)}
+  if(my!==job||!$('add').open)return;
+  hits=l;
   msg(hits?hits.length?'':'Dazu gibt es keine Produkte mit Nährwerten. Schau bei den Durchschnittswerten oder trag die Werte selbst ein.':'Die Produktdatenbank ist gerade nicht erreichbar. Die Durchschnittswerte gehen trotzdem.');own()}
 let lit=false;async function live(){
   msg('');job++;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}})}catch(e){return msg('Die Kamera ist nicht verfügbar. Erlaube sie in den Einstellungen für diese Seite oder App. Die Barcode-Nummer kannst du auch eintippen.')}
