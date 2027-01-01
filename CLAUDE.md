@@ -7,6 +7,8 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - `index.html` Oberfläche und CSS, `app.js` gesamte Logik
 - `foods.js` 140 Durchschnittswerte pro 100 g/ml (Richtwerte) mit Open-Food-Facts-Kategorien
 - `sw.js` Offline-Betrieb (erst Netz, dann Cache). Neue Dateien in `FILES` eintragen
+- `label.js` liest die Nährwerttabelle aus einem Foto, komplett auf dem Gerät
+- `lib/tesseract/` tesseract.js 7.0.0, Kern 7.0.0 (SIMD, LSTM) und deutsches Modell, zusammen 5 MB. Wird erst beim ersten Foto gestartet
 - `lib/zxing.js` @zxing/library 0.23.0, Ersatz für `BarcodeDetector` (fehlt auf iOS)
 
 ## Daten
@@ -17,6 +19,11 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 
 ## Produktsuche
 1. eigene Produkte, 2. Open Food Facts per Barcode, 3. Durchschnitt nach Kategorie oder Name (`alike`), 4. Auswahl durch den Nutzer
+- CORS ist bei der Produktabfrage und beiden Suchadressen offen (im Browser geprüft am 01.01.2027)
+- Namenssuche: zuerst `search.openfoodfacts.org`, ohne brauchbare Treffer `cgi/search.pl`. Nur die zweite findet Marke plus Produkt, antwortet aber manchmal mit 503 (dann ein zweiter Versuch)
+- `quantity` in `FL` behalten: Ohne das Feld fehlen neben `nutriments` Menge und Einheit (ml)
+- Fehlt die Einheit, entscheidet `liquid` nach Kategorie oder Name über ml
+- Nährwertfoto: füllt nur das Formular. Makros nur übernehmen, wenn sie rechnerisch zu den kcal passen, sonst Feld leer lassen. Leer ist besser als falsch
 - Geschätzte Werte immer als geschätzt kennzeichnen (`est`), nie als echte Produktwerte ausgeben
 - Limits: 15 Produktabfragen und 10 Suchen pro Minute. Keine Suche beim Tippen
 - Lizenzhinweis auf Open Food Facts (ODbL) nicht entfernen
@@ -27,4 +34,5 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - Auf 360 px Breite sowie hell und dunkel prüfen. iOS nur auf einem echten iPhone abnehmen
 
 ## Offen
-- Echte Barcodes, CORS der beiden Suchadressen und Live-Scan auf iPhone und Android prüfen
+- Nährwertfoto auf echten Handys prüfen: Tempo und Trefferquote (am PC 25 echte Packungsfotos: 13 vollständig gelesen, 1 davon falsch)
+- Live-Scan auf echtem iPhone und Android-Handy prüfen (am PC mit simulierter Kamera und ZXing geprüft)
