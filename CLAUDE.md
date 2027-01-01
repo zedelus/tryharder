@@ -12,7 +12,9 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - `lib/zxing.js` @zxing/library 0.23.0, Ersatz für `BarcodeDetector` (fehlt auf iOS)
 
 ## Daten
-- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`, `mixes`
+- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`, `mixes`, `weight`
+- `weight`: `[{date,kg}]`, ein Wert pro Tag. Trend erst ab 4 Werten über 14 Tage
+- Hinzufügen-Dialog (`own`): zuerst, was in der Rubrik oft vorkommt. „+“ (`quick`) trägt sofort die letzte Menge ein
 - `mixes`: eigene Mahlzeiten mit Zutaten (Menge und Werte pro 100 g). Eingetragen wird eine normale Zeile (`blend`), spätere Änderungen an der Mahlzeit ändern alte Einträge nicht. Liegt `mixd` offen, macht der Hinzufügen-Dialog aus der Auswahl eine Zutat (`into`)
 - `meal` ist die Nummer in `MEALS` (4 = Supplemente). Reihenfolge nie ändern, neue Rubriken nur anhängen
 - `pc`: Kapseln und Tabletten in Stück, ohne Nährwerte, zählen in der Tagesübersicht nicht mit
@@ -40,6 +42,9 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - Fremde Texte immer mit `esc()` oder `textContent` ausgeben
 - Lokal testen: `python3 -m http.server 8000`, dann http://localhost:8000. Die Kamera braucht HTTPS oder localhost
 - Auf 360 px Breite sowie hell und dunkel prüfen. iOS nur auf einem echten iPhone abnehmen
+
+## Nicht gewünscht
+- Erinnerung an „Daten sichern“ (vom Nutzer abgelehnt)
 
 ## Offen
 - Nährwertfoto auf echten Handys prüfen: Tempo und Trefferquote (am PC 25 echte Packungsfotos: 13 vollständig gelesen, 1 davon falsch; von den freiwilligen Werten 22 von 23 ausgefüllten richtig)

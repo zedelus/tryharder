@@ -36,7 +36,7 @@ small,.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
 .brow{display:flex;align-items:center;margin-inline:-10px}.brow p{flex:1}.brow button{background:none;padding:10px;min-width:44px;line-height:0}.brow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .star{display:inline-block;width:1em;height:1em;vertical-align:-.12em;fill:light-dark(#b87d00,#ffcb2e)}@supports not (color:light-dark(#000,#fff)){.star{fill:#b87d00}}.top .star{fill:var(--bar)}#star{font-weight:700;margin-top:10px}
 .brand{font-size:20px;text-align:center}.inst{background:var(--soft);padding:14px 0}.inst .in{display:flex;gap:12px;align-items:center}.inst p{flex:1}
-.nav{display:flex;align-items:center;gap:4px;margin-inline:-10px}.nav h1{flex:1;text-align:center;font-size:24px}.nav button{background:none;font-size:20px;padding:8px 14px}
+.nav{display:flex;align-items:center;gap:4px;margin-inline:-10px}.nav h1{flex:1;text-align:center;font-size:24px}.nav button{background:none;font-size:30px;line-height:1;padding:4px 0 8px;width:56px;min-height:48px}
 .sum{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:8px}
 .sum .num{font-size:clamp(64px,19vw,104px);line-height:.85;font-variant-numeric:tabular-nums}
 .sum p:last-child{text-align:right}.sum b{font-size:22px;display:block;line-height:1.1}
@@ -67,15 +67,17 @@ small,.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
 .row+.row{border-top:1px solid var(--line)}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:190px;position:relative;margin-top:14px}
 .wk button{background:none;padding:0;display:flex;flex-direction:column;justify-content:end;align-items:stretch;text-align:center;font-size:13px;border-radius:4px;height:190px}
-.wk i{display:block;background:var(--ink);opacity:.35;min-height:2px;margin-block:3px}.wk .sel i{opacity:1;background:var(--top)}:root .wk .sel i{background:light-dark(#ffb800,#ffcb2e)}
+.wk span{position:relative;z-index:1;align-self:center;background:var(--bg);padding-inline:2px}.wk i{display:block;background:var(--ink);opacity:.35;min-height:2px;margin-block:3px}.wk .sel i{opacity:1;background:var(--top)}:root .wk .sel i{background:light-dark(#ffb800,#ffcb2e)}
 .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--hot);pointer-events:none}
 .sec{padding-block:24px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 </style>
-<main class="in">
+<main class="in" style="padding-bottom:96px">
   <div id="meals"></div>
   <section class="sec"><h2>Diese Woche</h2><p class="mut" id="avg"></p><div class="wk" id="wk"></div>
   <div class="acts"><button id="goalb">Tagesziel ändern</button></div></section>
+  <section class="sec" style="border-top:1px solid var(--line)"><div class="mh"><h2>Gewicht</h2><button id="wb">Eintragen</button></div><p class="mut" id="w-s" style="margin-top:4px"></p><div id="w-c" style="margin-top:12px"></div></section>
 </main>
+<button id="fab" class="main" aria-label="Essen hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
 
 <style>
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:94dvh;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);overflow:auto}
@@ -89,17 +91,23 @@ dialog::backdrop{background:#0009}@media(min-width:640px){dialog{margin:auto;bor
 #msg,#warn{padding:10px 12px;border-radius:10px;background:var(--soft)}#warn{color:var(--hot);font-weight:600}
 video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background:#000}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pick[hidden]{display:none}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg)}.chips{display:flex;flex-wrap:wrap;gap:6px}a{color:inherit}
-#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;min-height:56px}#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
+#fab{position:fixed;left:calc(50% - 32px);bottom:calc(16px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-content:center;box-shadow:0 3px 12px #0005}#fab svg,.plus svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#copy small{display:block;font-weight:400}.sh:focus{outline:none}.qr{display:flex;align-items:center;gap:10px}.qr+.qr{border-top:1px solid var(--line)}.qr .row{flex:1}.plus{flex:none;width:48px;height:44px;padding:0;display:grid;place-content:center}.plus svg{width:20px;height:20px}
+.oh{display:flex;align-items:center;gap:10px;font-weight:700;padding-top:12px}.oh span{flex:1}
+#addm{font:800 25px/1.05 "Sofia Sans Condensed","Arial Narrow",sans-serif;border:0;padding-left:0;width:auto;flex:0 1 auto}
+.wc{position:relative;touch-action:pan-y}.wc svg{display:block;width:100%;height:170px;overflow:visible}.wc text{font-size:12px;fill:var(--mut)}.wc output{display:block;min-height:24px;font-weight:600;font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;min-height:56px}#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
 </style>
-<dialog id="add" aria-labelledby="addt"><div class="sh">
-  <div class="dh"><h2 id="addt">Hinzufügen</h2><button class="bare" data-x>Schließen</button></div>
-  <button class="main big" id="live">Barcode scannen</button>
+<dialog id="add" aria-label="Hinzufügen"><div class="sh" tabindex="-1" autofocus>
+  <div class="dh"><h2 id="addt">Hinzufügen</h2><select id="addm" aria-label="Rubrik"></select><span id="adds" style="flex:1"></span><button class="bare" data-x>Schließen</button></div>
+  <form class="inl" id="find"><input id="q" aria-label="Name oder Barcode-Nummer" placeholder="Name oder Barcode-Nummer" autocomplete="off" enterkeyhint="search"><button>Suchen</button></form>
+  <div class="inl"><button class="main" id="live" style="flex:1">Barcode scannen</button><button id="hand" style="flex:1">Selbst eintragen</button></div>
   <input type="file" id="file" accept="image/*" hidden>
   <div id="cam" hidden><video id="vid" playsinline muted></video><div class="inl" style="margin-top:8px"><button class="main" id="snap" style="flex:1">Auslösen</button><button id="torch" hidden>Licht</button><button id="stop">Kamera aus</button></div></div>
-  <form class="inl" id="find"><input id="q" aria-label="Name oder Barcode-Nummer" placeholder="Name oder Barcode-Nummer" autocomplete="off" enterkeyhint="search"><button>Suchen</button></form>
   <div id="msg" role="status" hidden></div>
-  <div class="acts" id="alts" style="margin:0"><button id="photo">Bild aus Galerie</button><button id="hand">Selbst eintragen</button><button id="newmix">Neue Mahlzeit</button><button id="copy">Von gestern übernehmen</button></div>
+  <button id="copy" style="text-align:left"></button>
     <div><b id="ownt">Zuletzt gegessen</b><div id="own"></div></div>
+  <button id="photo">Barcode aus Foto in der Galerie lesen</button>
 </div></dialog>
 
 <style>
@@ -128,10 +136,10 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
   <div class="chips" id="chips" style="margin-top:8px"></div></div>
   <div class="out" aria-live="polite"><span><span class="num" id="o-k">0</span> kcal</span><span id="o-m" style="text-align:right"></span></div>
   <label id="f-ml">Rubrik<select id="f-meal"></select></label>
-  <fieldset id="f-nut" style="border:0;padding:0;margin:0"><legend style="font-weight:700;padding:0 0 6px">Nährwerte pro 100 g oder 100 ml</legend>
+  <fieldset id="f-nut" style="border:0;padding:0;margin:0"><details id="f-nd"><summary style="font-weight:700;min-height:44px;padding:10px 0">Nährwerte pro 100 g oder 100 ml <span id="f-sum" class="mut" style="font-weight:400"></span></summary>
   <button type="button" id="scan" style="width:100%;margin-bottom:10px">Nährwerttabelle fotografieren</button><input type="file" id="lfile" accept="image/*" hidden>
   <div class="four"><label>kcal<input id="f-k" inputmode="decimal" required></label><label>Protein g<input id="f-p" inputmode="decimal"></label><label>Kohlenh. g<input id="f-c" inputmode="decimal"></label><label>Fett g<input id="f-f" inputmode="decimal"></label></div>
-  <details id="f-more"><summary style="font-weight:600;min-height:44px;padding:10px 0">Weitere Nährwerte (freiwillig)</summary><div class="two"><label>Gesättigte Fettsäuren g<input id="f-sat" inputmode="decimal"></label><label>Zucker g<input id="f-sug" inputmode="decimal"></label><label>Ballaststoffe g<input id="f-fib" inputmode="decimal"></label><label>Salz g<input id="f-salt" inputmode="decimal"></label></div></details></fieldset>
+  <details id="f-more"><summary style="font-weight:600;min-height:44px;padding:10px 0">Weitere Nährwerte (freiwillig)</summary><div class="two"><label>Gesättigte Fettsäuren g<input id="f-sat" inputmode="decimal"></label><label>Zucker g<input id="f-sug" inputmode="decimal"></label><label>Ballaststoffe g<input id="f-fib" inputmode="decimal"></label><label>Salz g<input id="f-salt" inputmode="decimal"></label></div></details></details></fieldset>
   <p id="warn" hidden></p>
   <button class="main" id="save" style="min-height:54px;font-size:18px">Speichern</button>
   <button type="button" id="del" hidden style="color:var(--hot)">Eintrag löschen</button>
@@ -168,8 +176,19 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
   <div class="dh"><button type="button" id="c-prev" aria-label="Monat zurück">‹</button><b id="c-m" style="flex:1;text-align:center;font-size:18px" aria-live="polite"></b><button type="button" id="c-next" aria-label="Monat vor">›</button></div>
   <div class="cg" id="c-g"></div>
   <p class="mut" id="c-leg"></p>
+  <div class="leg" id="c-st"></div>
   <div id="c-d" style="border-top:1px solid var(--line);padding-top:16px"></div>
 </div></dialog>
+
+<dialog id="wd" aria-labelledby="wt"><form class="sh" id="wf">
+  <div class="dh"><h2 id="wt">Gewicht</h2><button type="button" class="bare" data-x>Schließen</button></div>
+  <div class="inl" style="align-items:end"><label style="flex:1"><span id="w-l"></span><input id="w-kg" inputmode="decimal" autocomplete="off"></label><button class="main">Speichern</button></div>
+  <p id="w-w" role="alert" style="color:var(--hot);font-weight:600" hidden></p>
+  <p class="mut">Am besten morgens vor dem Frühstück wiegen. Für einen anderen Tag wechselst du vorher auf der Startseite den Tag.</p>
+  <label id="w-rl">Zeitraum<select id="w-r"><option value="30">30 Tage</option><option value="90" selected>3 Monate</option><option value="365">1 Jahr</option><option value="99999">Alles</option></select></label>
+  <p id="w-t"></p><div id="w-big"></div>
+  <details id="w-dl"><summary style="font-weight:700;min-height:44px;padding:10px 0">Alle Werte</summary><div id="w-list"></div></details>
+</form></dialog>
 
 <dialog id="setd" aria-labelledby="sett"><div class="sh">
   <div class="dh"><h2 id="sett">Einstellungen</h2><button type="button" class="bare" data-x>Schließen</button></div>
