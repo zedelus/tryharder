@@ -12,7 +12,10 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - `lib/zxing.js` @zxing/library 0.23.0, Ersatz für `BarcodeDetector` (fehlt auf iOS)
 
 ## Daten
-- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`
+- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`
+- `meal` ist die Nummer in `MEALS` (4 = Supplemente). Reihenfolge nie ändern, neue Rubriken nur anhängen
+- `pc`: Kapseln und Tabletten in Stück, ohne Nährwerte, zählen in der Tagesübersicht nicht mit
+- Stern (`won`): alle vier Ziele mindestens erreicht oder nur der in den Einstellungen gewählte Wert (`star`). Vergangene Tage werden am heutigen Ziel gemessen
 - Nährwerte (`k p c f`) stehen immer pro 100 g/ml, `g` ist die gegessene Menge
 - Freiwillig, auch pro 100 g: `sat sug fib salt`. Fehlen sie oder sind sie `null`, heißt das unbekannt, nie 0. `tried` heißt: schon bei Open Food Facts nachgefragt
 - Durchschnittswerte in `foods.js` haben diese vier Werte auch. `avgX` ergänzt damit ältere geschätzte Einträge nur in der Anzeige
@@ -29,7 +32,7 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - Nährwertfoto: füllt nur das Formular. Makros nur übernehmen, wenn sie rechnerisch zu den kcal passen, sonst Feld leer lassen. Leer ist besser als falsch
 - Geschätzte Werte immer als geschätzt kennzeichnen (`est`), nie als echte Produktwerte ausgeben
 - Limits: 15 Produktabfragen und 10 Suchen pro Minute. Keine Suche beim Tippen
-- Lizenzhinweis auf Open Food Facts (ODbL) nicht entfernen
+- Lizenzhinweis auf Open Food Facts (ODbL) steht in den Einstellungen, nicht entfernen
 
 ## Regeln
 - Fremde Texte immer mit `esc()` oder `textContent` ausgeben
