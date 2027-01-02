@@ -6,16 +6,18 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 ## Aufbau
 - `index.html` Oberfläche und CSS, `app.js` gesamte Logik
 - `foods.js` 140 Durchschnittswerte pro 100 g/ml (Richtwerte) mit Open-Food-Facts-Kategorien
+- `plants.js` Obst- und Gemüsesorten und ihre Erkennung in Namen und Zutatenlisten (`PLANT`)
 - `sw.js` Offline-Betrieb (erst Netz, dann Cache). Neue Dateien in `FILES` eintragen
 - `label.js` liest die Nährwerttabelle aus einem Foto, komplett auf dem Gerät
 - `lib/tesseract/` tesseract.js 7.0.0, Kern 7.0.0 (SIMD, LSTM) und deutsches Modell, zusammen 5 MB. Wird erst beim ersten Foto gestartet
 - `lib/zxing.js` @zxing/library 0.23.0, Ersatz für `BarcodeDetector` (fehlt auf iOS)
 
 ## Daten
-- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`, `mixes`, `weight`
+- IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`, `mixes`, `weight`, `og`
 - `weight`: `[{date,kg}]`, ein Wert pro Tag. Trend erst ab 4 Werten über 14 Tage
 - Hinzufügen-Dialog (`own`): zuerst, was in der Rubrik oft vorkommt. „+“ (`quick`) trägt sofort die letzte Menge ein
 - Portionen: `PORTIONS` in `foods.js` (Haushaltsmaße, Richtwerte), am Produkt `ps` (Packung und eigene), am Eintrag `por` `{n,t,g}` nur zur Anzeige. Gerechnet wird immer mit `g`
+- Obst und Gemüse (in den Einstellungen, ab Werk aus): Ziel 30 verschiedene Sorten von Montag bis Sonntag, jede zählt einmal. `og` `{on,add:[{id,date,name}]}`, `add` ist von Hand nachgetragen. Am Eintrag und Produkt ist `og` die Liste der Sorten: fehlt sie, entscheidet der Name (`ogOf`), `[]` heißt ausdrücklich keins. `zl` am Produkt: Sorten laut Zutatenliste, nur bei Mischungen direkt übernommen, sonst als Vorschlag
 - `mixes`: eigene Mahlzeiten mit Zutaten (Menge und Werte pro 100 g). Eingetragen wird eine normale Zeile (`blend`), spätere Änderungen an der Mahlzeit ändern alte Einträge nicht. Liegt `mixd` offen, macht der Hinzufügen-Dialog aus der Auswahl eine Zutat (`into`)
 - `meal` ist die Nummer in `MEALS` (4 = Supplemente). Reihenfolge nie ändern, neue Rubriken nur anhängen
 - `pc`: Kapseln und Tabletten in Stück, ohne Nährwerte, zählen in der Tagesübersicht nicht mit

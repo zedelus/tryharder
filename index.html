@@ -65,7 +65,7 @@ small,.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
 .row{display:flex;width:100%;text-align:left;gap:12px;background:none;border-radius:0;padding:9px 0;font-weight:400;align-items:center}
 .row span:first-child{flex:1;overflow-wrap:anywhere}.row small{display:block}.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .row+.row{border-top:1px solid var(--line)}
-.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:190px;position:relative;margin-top:14px}
+.wk{isolation:isolate;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:190px;position:relative;margin-top:14px}
 .wk button{background:none;padding:0;display:flex;flex-direction:column;justify-content:end;align-items:stretch;text-align:center;font-size:13px;border-radius:4px;height:190px}
 .wk span{position:relative;z-index:1;align-self:center;background:var(--bg);padding-inline:2px}.wk i{display:block;background:var(--ink);opacity:.35;min-height:2px;margin-block:3px}.wk .sel i{opacity:1;background:var(--top)}:root .wk .sel i{background:light-dark(#ffb800,#ffcb2e)}
 .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--hot);pointer-events:none}
@@ -73,6 +73,8 @@ small,.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
 </style>
 <main class="in" style="padding-bottom:96px">
   <div id="meals"></div>
+  <section id="ogs" class="meal" hidden><div class="mh"><h2>Obst und Gemüse</h2><button id="ogb">Nachtragen</button></div>
+  <p style="margin-top:8px"><b class="num" id="og-n" style="font-size:34px"></b> <span id="og-s"></span></p><div class="trk" role="img" id="og-bar" style="height:12px"><i></i></div><div id="og-l"></div></section>
   <section class="sec"><h2>Diese Woche</h2><p class="mut" id="avg"></p><div class="wk" id="wk"></div>
   <div class="acts"><button id="goalb">Tagesziel ändern</button></div></section>
   <section class="sec" style="border-top:1px solid var(--line)"><div class="mh"><h2>Gewicht</h2><button id="wb">Eintragen</button></div><p class="mut" id="w-s" style="margin-top:4px"></p><div id="w-c" style="margin-top:12px"></div></section>
@@ -91,6 +93,8 @@ dialog::backdrop{background:#0009}@media(min-width:640px){dialog{margin:auto;bor
 #msg,#warn{padding:10px 12px;border-radius:10px;background:var(--soft)}#warn{color:var(--hot);font-weight:600}
 video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background:#000}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pick[hidden]{display:none}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg)}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}#po-n button{font-size:20px;min-width:48px}.chips{display:flex;flex-wrap:wrap;gap:6px}a{color:inherit}
+.ck{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;cursor:pointer}.ck input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}
+.og{display:flex;flex-wrap:wrap;gap:6px}.og span,.og button{border-radius:10px;padding:8px 12px;background:var(--soft);font-weight:400;overflow-wrap:anywhere}.og span{min-height:44px;display:grid;align-content:center}.og .mut{background:none;padding-inline:0}.og button{font-weight:600}#og-c{position:sticky;top:0;z-index:1;background:var(--bg);padding-block:10px;margin-block:-10px}#og-l h3{font-size:15px;margin:14px 0 6px}#og-p [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #fab{position:fixed;left:calc(50% - 32px);bottom:calc(16px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-content:center;box-shadow:0 3px 12px #0005}#fab svg,.plus svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 #copy small{display:block;font-weight:400}.sh:focus{outline:none}.qr{display:flex;align-items:center;gap:10px}.qr+.qr{border-top:1px solid var(--line)}.qr .row{flex:1}.plus{flex:none;width:48px;height:44px;padding:0;display:grid;place-content:center}.plus svg{width:20px;height:20px}
 .oh{display:flex;align-items:center;gap:10px;font-weight:700;padding-top:12px}.oh span{flex:1}
@@ -140,6 +144,9 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
   <div class="chips" id="chips" style="margin-top:8px"></div></div>
   <div class="out" aria-live="polite"><span><span class="num" id="o-k">0</span> kcal</span><span id="o-m" style="text-align:right"></span></div>
   <label id="f-ml">Rubrik<select id="f-meal"></select></label>
+  <div id="f-og" hidden><label class="ck"><input type="checkbox" id="og-on">Obst oder Gemüse</label>
+    <div id="og-b" hidden><label>Sorten<input id="og-t" maxlength="400" autocomplete="off" placeholder="Brokkoli, Karotte, Paprika"></label><p class="mut" style="margin-top:6px">Mehrere Sorten trennst du mit Komma. Jede zählt einmal pro Woche.</p></div>
+    <button type="button" id="og-z" style="margin-top:8px;text-align:left;width:100%" hidden></button></div>
   <fieldset id="f-nut" style="border:0;padding:0;margin:0"><details id="f-nd"><summary style="font-weight:700;min-height:44px;padding:10px 0">Nährwerte pro 100 g oder 100 ml <span id="f-sum" class="mut" style="font-weight:400"></span></summary>
   <button type="button" id="scan" style="width:100%;margin-bottom:10px">Nährwerttabelle fotografieren</button><input type="file" id="lfile" accept="image/*" hidden>
   <div class="four"><label>kcal<input id="f-k" inputmode="decimal" required></label><label>Protein g<input id="f-p" inputmode="decimal"></label><label>Kohlenh. g<input id="f-c" inputmode="decimal"></label><label>Fett g<input id="f-f" inputmode="decimal"></label></div>
@@ -194,11 +201,20 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
   <details id="w-dl"><summary style="font-weight:700;min-height:44px;padding:10px 0">Alle Werte</summary><div id="w-list"></div></details>
 </form></dialog>
 
+<dialog id="ogd" aria-labelledby="ogt"><form class="sh" id="ogf">
+  <div class="dh"><h2 id="ogt">Obst und Gemüse nachtragen</h2><button type="button" class="bare" data-x>Schließen</button></div>
+  <p id="og-c" role="status" style="font-weight:600"></p>
+  <label>Sorte suchen oder selbst eintragen<div class="inl" style="margin-top:4px"><input id="og-q" maxlength="200" autocomplete="off" enterkeyhint="done" style="margin:0"><button class="main">Eintragen</button></div></label>
+  <div class="og" id="og-p"></div>
+  <p class="mut">Tippe an, was zum Beispiel in deiner Gemüsepfanne war. Noch einmal tippen nimmt es wieder heraus. Grau ist diese Woche schon gezählt.</p>
+</form></dialog>
+
 <dialog id="setd" aria-labelledby="sett"><div class="sh">
   <div class="dh"><h2 id="sett">Einstellungen</h2><button type="button" class="bare" data-x>Schließen</button></div>
   <button type="button" id="s-goal">Tagesziel ändern</button>
   <div><label>Sternchen gibt es für<select id="s-star"><option value="all">Alle Ziele zusammen</option><option value="k">Kalorien</option><option value="p">Protein</option><option value="c">Kohlenhydrate</option><option value="f">Fett</option></select></label>
   <p class="mut" style="margin-top:6px">Ein Tag bekommt ein Sternchen, sobald das Ziel mindestens erreicht ist. Das gilt überall, auch für vergangene Tage.</p></div>
+  <div><label class="ck"><input type="checkbox" id="s-og">Obst und Gemüse zählen</label><p class="mut">Ziel: 30 verschiedene Sorten pro Woche, von Montag bis Sonntag. Die Liste steht auf der Startseite unter den Mahlzeiten.</p></div>
   <div class="two"><button type="button" id="exp">Daten sichern</button><button type="button" id="imp">Daten laden</button></div><input type="file" id="ifile" hidden>
   <p class="mut">Produktdaten: <a href="https://de.openfoodfacts.org">Open Food Facts</a>, Lizenz ODbL. Deine Einträge bleiben auf diesem Gerät.</p>
 </div></dialog>
@@ -215,6 +231,7 @@ video{width:100%;max-height:46dvh;object-fit:cover;border-radius:12px;background
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
 
 <script src="foods.js"></script>
+<script src="plants.js"></script>
 <script async src="lib/zxing.js"></script>
 <script src="label.js"></script>
 <script src="app.js"></script>
