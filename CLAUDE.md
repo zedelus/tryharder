@@ -15,6 +15,7 @@ Reines HTML/CSS/JS ohne Build-Schritt. Der Ordner wird so, wie er ist, statisch 
 - IndexedDB `tryharder`, Store `kv`: `e-JJJJ-MM` (Einträge des Monats), `products`, `goal`, `star`, `mixes`, `weight`
 - `weight`: `[{date,kg}]`, ein Wert pro Tag. Trend erst ab 4 Werten über 14 Tage
 - Hinzufügen-Dialog (`own`): zuerst, was in der Rubrik oft vorkommt. „+“ (`quick`) trägt sofort die letzte Menge ein
+- Portionen: `PORTIONS` in `foods.js` (Haushaltsmaße, Richtwerte), am Produkt `ps` (Packung und eigene), am Eintrag `por` `{n,t,g}` nur zur Anzeige. Gerechnet wird immer mit `g`
 - `mixes`: eigene Mahlzeiten mit Zutaten (Menge und Werte pro 100 g). Eingetragen wird eine normale Zeile (`blend`), spätere Änderungen an der Mahlzeit ändern alte Einträge nicht. Liegt `mixd` offen, macht der Hinzufügen-Dialog aus der Auswahl eine Zutat (`into`)
 - `meal` ist die Nummer in `MEALS` (4 = Supplemente). Reihenfolge nie ändern, neue Rubriken nur anhängen
 - `pc`: Kapseln und Tabletten in Stück, ohne Nährwerte, zählen in der Tagesübersicht nicht mit

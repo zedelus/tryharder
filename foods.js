@@ -139,3 +139,145 @@ Wein|80|0.1|2.5|0|200|1|wines|0|0.8|0|0
 Kaffee, Tee, Wasser|1|0|0|0|250|1|coffees,teas,waters|0|0|0|0
 Milchkaffee, Cappuccino|35|2|3|1.7|250|1||1.1|3|0|0.08
 Kakao|85|3.5|11|3.3|250|1|chocolate-milks|2.1|10.5|0.5|0.13`.split('\n').map((l,i)=>{const[name,k,p,c,f,portion,ml,t,sat,sug,fib,salt]=l.split('|');return{name,k:+k,p:+p,c:+c,f:+f,sat:+sat,sug:+sug,fib:+fib,salt:+salt,portion:+portion,ml:!!ml,tags:t?t.split(','):[],from:'est',est:true}});
+
+// Übliche Portionen in g oder ml (Richtwerte, essbarer Anteil). Name|Bezeichnung=Menge;...
+const PORTIONS=Object.fromEntries(`Apfel|mittelgroß=150;klein=110;groß=200
+Banane|mittelgroß=120;klein=90;groß=150
+Orange|mittelgroß=150;groß=200
+Weintrauben|Handvoll=80;Schale=150
+Erdbeeren|Stück=15;Handvoll=80;Schale=200
+Heidelbeeren|Handvoll=60;Schale=125
+Birne|mittelgroß=150;groß=200
+Mango|ganze Frucht=250;halbe Frucht=125
+Ananas|Scheibe=80;Schale=150
+Kiwi|Stück=75
+Trockenobst|Handvoll=30
+Avocado|halbe=75;ganze=150
+Tomate|Stück=100;Cocktailtomate=15
+Gurke|halbe=200;ganze=400;Scheibe=8
+Paprika|Stück=150;halbe=75
+Karotte|mittelgroß=80;groß=120
+Brokkoli, gekocht|Portion=150
+Zwiebel|Stück=80;klein=50
+Champignons|Stück=20;Portion=120
+Blattsalat|Beilagensalat=50;großer Salat=100
+Spinat, gekocht|Portion=150
+Gemüse gemischt|Portion=150;großer Teller=250
+Mais aus der Dose|Esslöffel=20;kleine Dose=140
+Kartoffeln, gekocht|mittelgroß=80;Portion=200
+Süßkartoffel, gekocht|mittelgroß=200
+Pommes|kleine Portion=100;Portion=150;große Portion=200
+Kartoffelpüree|Portion=200;Esslöffel=40
+Reis, roh|Portion=70;Tasse=180
+Reis, gekocht|Portion=180;großer Teller=250;Esslöffel=20
+Nudeln, roh|Portion=100;große Portion=125
+Nudeln, gekocht|Portion=220;großer Teller=300
+Couscous, gekocht|Portion=180;Esslöffel=20
+Haferflocken|Esslöffel=10;Portion=50;große Portion=80
+Müsli|Esslöffel=12;Portion=50
+Knuspermüsli|Esslöffel=12;Portion=50
+Cornflakes|Portion=30;Schale=50
+Mischbrot|Scheibe=50
+Vollkornbrot|Scheibe=50
+Toastbrot|Scheibe=25
+Brötchen|Stück=50;halbes=25
+Croissant|Stück=60
+Wrap, Tortilla|Stück=60
+Mehl|Esslöffel=10
+Milch 3,5 %|Glas=200;Tasse=150;Schuss=20
+Milch 1,5 %|Glas=200;Tasse=150;Schuss=20
+Haferdrink|Glas=200;Tasse=150;Schuss=20
+Naturjoghurt 3,5 %|Becher=150;Esslöffel=20
+Naturjoghurt 1,5 %|Becher=150;Esslöffel=20
+Fruchtjoghurt|Becher=150
+Griechischer Joghurt 10 %|Becher=150;Esslöffel=25
+Skyr natur|Portion=150;Becher=450;Esslöffel=25
+Magerquark|Portion=250;Becher=500;Esslöffel=30
+Speisequark 20 %|Portion=250;Becher=500;Esslöffel=30
+Hüttenkäse|Becher=200;Esslöffel=25
+Frischkäse|Portion fürs Brot=20;Esslöffel=25
+Gouda|Scheibe=25
+Mozzarella|Kugel=125;halbe Kugel=63
+Feta|halbe Packung=100;Packung=200
+Parmesan|Esslöffel=8
+Sahne 30 %|Esslöffel=15;Becher=200
+Butter|Portion fürs Brot=10;Teelöffel=5;Esslöffel=12
+Margarine|Portion fürs Brot=10;Teelöffel=5;Esslöffel=12
+Pflanzenöl, Olivenöl|Esslöffel=10;Teelöffel=4
+Pudding|Becher=150
+Ei|Stück=55
+Hähnchenbrust, roh|Filet=180
+Hähnchenbrust, gebraten|Filet=140
+Putenbrust, roh|Schnitzel=150
+Rinderhack, roh|Portion=125;halbe Packung=250
+Gemischtes Hack, roh|Portion=125;halbe Packung=250
+Rindersteak, roh|Stück=200
+Schweineschnitzel, roh|Stück=150
+Paniertes Schnitzel, gebraten|Stück=180
+Kochschinken|Scheibe=25
+Putenbrust-Aufschnitt|Scheibe=15
+Salami|Scheibe=8
+Leberwurst|Portion fürs Brot=25
+Bratwurst|Stück=120
+Wiener Würstchen|Stück=50
+Lachs, roh|Filet=125
+Thunfisch im eigenen Saft|Dose=130;halbe Dose=65
+Fischstäbchen|Stück=30
+Seelachs, Kabeljau|Filet=150
+Garnelen|Portion=100
+Tofu|halber Block=100;Block=200
+Linsen, gekocht|Portion=200;Esslöffel=25
+Kidneybohnen|Esslöffel=25;Dose=250
+Kichererbsen|Esslöffel=25;Dose=250
+Hummus|Esslöffel=25
+Mandeln|Handvoll=30;Stück=1.2
+Nüsse gemischt|Handvoll=30
+Erdnüsse|Handvoll=30
+Erdnussbutter|Esslöffel=18;Teelöffel=8
+Nuss-Nougat-Creme|Esslöffel=20;Teelöffel=10
+Marmelade|Esslöffel=20;Teelöffel=10
+Honig|Esslöffel=20;Teelöffel=8
+Zucker|Teelöffel=5;Esslöffel=13;Würfel=3
+Vollmilchschokolade|Stück=5;Riegel=17;Tafel=100
+Zartbitterschokolade|Stück=5;Riegel=17;Tafel=100
+Schokoriegel|Riegel=50
+Proteinriegel|Riegel=50
+Proteinpulver (Whey)|Messlöffel=30
+Müsliriegel|Riegel=25
+Gummibärchen|Stück=2;Handvoll=30
+Kekse|Stück=12
+Kuchen|Stück=100
+Chips|Handvoll=20;Schale=50
+Salzstangen|Handvoll=20
+Reiswaffeln|Stück=8
+Popcorn|Schale=30
+Eis|Kugel=60
+Ketchup|Esslöffel=17;Teelöffel=6
+Mayonnaise|Esslöffel=15;Teelöffel=5
+Senf|Teelöffel=5;Esslöffel=15
+Tomatensoße|Portion=150;Esslöffel=20
+Pesto|Esslöffel=20;Teelöffel=7
+Salatdressing|Esslöffel=15;Portion=30
+Tiefkühlpizza Salami|ganze Pizza=330;halbe Pizza=165
+Lasagne|Portion=400
+Fertiggericht|Packung=400
+Suppe|Teller=300
+Döner im Brot|Stück=350
+Burger|Stück=220
+Currywurst|Portion=200
+Falafel|Stück=25
+Sushi|Stück=30
+Belegtes Brötchen|Stück=120;halbes=60
+Cola|Glas=200;Dose=330;Flasche=500
+Cola Zero|Glas=200;Dose=330;Flasche=500
+Apfelsaft|Glas=200
+Orangensaft|Glas=200
+Apfelschorle|Glas=300;Flasche=500
+Eistee|Glas=300;Flasche=500
+Energydrink|Dose=250;große Dose=500
+Bier|kleines Glas=330;großes Glas=500
+Alkoholfreies Bier|kleines Glas=330;großes Glas=500
+Wein|Glas=200;kleines Glas=100
+Kaffee, Tee, Wasser|Tasse=150;Becher=250;Glas=200
+Milchkaffee, Cappuccino|Tasse=180;Becher=300
+Kakao|Tasse=200;Becher=250`.split('\n').map(l=>{const[n,p]=l.split('|');return[n,p.split(';').map(x=>{const[t,g]=x.split('=');return{t,g:+g}})]}));
